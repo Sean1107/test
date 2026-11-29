@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T03:51+00:00",
+  "updated_at": "2026-11-29T13:37+00:00",
   "datasets": [
     "pokemon",
     "moves",
@@ -30,13 +30,13 @@
   "raid_updated_at": "2026-11-26T00:23:23Z",
   "feed_updated_at": {
     "raids": "2026-11-26T00:23:23Z",
-    "events": "2026-11-27T12:27:00Z",
+    "events": "2026-11-29T10:28:09Z",
     "researchTasks": "2026-11-26T09:33:21Z",
     "rocketLineups": "2026-10-12T17:30:07Z",
     "eggPool": "2026-11-16T02:45:51Z"
   },
   "raid_boss_count": 20,
-  "event_count": 29,
+  "event_count": 28,
   "research_task_count": 70,
   "rocket_lineup_count": 26,
   "egg_pokemon_count": 78,
