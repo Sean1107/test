@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T02:49+00:00",
+  "updated_at": "2026-12-09T17:04+00:00",
   "datasets": [
     "pokemon",
     "moves",
@@ -42,8 +42,8 @@
   "egg_pokemon_count": 71,
   "official_news_count": 30,
   "community_news_count": 30,
-  "zh_translation_count": 613,
-  "zh_translations_added_this_run": 0,
+  "zh_translation_count": 621,
+  "zh_translations_added_this_run": 8,
   "translation_source": "Cached local Argos en-to-Traditional-Chinese model (English originals retained)",
   "pokemon_base_count": 1025,
   "pokemon_form_count": 769,
