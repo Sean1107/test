@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T17:04+00:00",
+  "updated_at": "2026-12-10T07:01+00:00",
   "datasets": [
     "pokemon",
     "moves",
@@ -20,32 +20,33 @@
     "evolutions",
     "gamemaster",
     "officialNews",
-    "communityNews",
     "forms",
     "gmMoves"
   ],
-  "stale_datasets": [],
+  "stale_datasets": [
+    "communityNews"
+  ],
   "source": "WatWowMap / PvPoke / PoGO API / Leek Duck",
   "raid_source": "Leek Duck via Leak Duck API",
-  "raid_updated_at": "2026-12-03T18:14:08Z",
+  "raid_updated_at": "2026-12-09T23:29:09Z",
   "feed_updated_at": {
-    "raids": "2026-12-03T18:14:08Z",
-    "events": "2026-12-08T10:57:56Z",
-    "researchTasks": "2026-12-07T23:50:59Z",
+    "raids": "2026-12-09T23:29:09Z",
+    "events": "2026-12-09T23:29:09Z",
+    "researchTasks": "2026-12-09T23:29:09Z",
     "rocketLineups": "2026-10-12T17:30:07Z",
     "eggPool": "2026-12-01T19:25:34Z"
   },
-  "raid_boss_count": 14,
-  "event_count": 67,
-  "research_task_count": 65,
+  "raid_boss_count": 15,
+  "event_count": 66,
+  "research_task_count": 60,
   "rocket_lineup_count": 26,
   "egg_pokemon_count": 71,
   "official_news_count": 30,
   "community_news_count": 30,
   "zh_translation_count": 621,
-  "zh_translations_added_this_run": 8,
+  "zh_translations_added_this_run": 0,
   "translation_source": "Cached local Argos en-to-Traditional-Chinese model (English originals retained)",
   "pokemon_base_count": 1025,
-  "pokemon_form_count": 769,
+  "pokemon_form_count": 770,
   "note": "Includes PvPoke battle forms; unreleased entries are labelled. CPM 45.5–50 extrapolated if absent upstream."
 }
