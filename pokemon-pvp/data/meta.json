@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T07:01+00:00",
+  "updated_at": "2026-12-11T00:25+00:00",
   "datasets": [
     "pokemon",
     "moves",
@@ -20,12 +20,11 @@
     "evolutions",
     "gamemaster",
     "officialNews",
+    "communityNews",
     "forms",
     "gmMoves"
   ],
-  "stale_datasets": [
-    "communityNews"
-  ],
+  "stale_datasets": [],
   "source": "WatWowMap / PvPoke / PoGO API / Leek Duck",
   "raid_source": "Leek Duck via Leak Duck API",
   "raid_updated_at": "2026-12-09T23:29:09Z",
@@ -43,8 +42,8 @@
   "egg_pokemon_count": 71,
   "official_news_count": 30,
   "community_news_count": 30,
-  "zh_translation_count": 621,
-  "zh_translations_added_this_run": 0,
+  "zh_translation_count": 625,
+  "zh_translations_added_this_run": 4,
   "translation_source": "Cached local Argos en-to-Traditional-Chinese model (English originals retained)",
   "pokemon_base_count": 1025,
   "pokemon_form_count": 770,
