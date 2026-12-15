@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T05:47+00:00",
+  "updated_at": "2026-12-15T02:16+00:00",
   "datasets": [
     "pokemon",
     "moves",
@@ -30,20 +30,20 @@
   "raid_updated_at": "2026-12-12T01:33:30Z",
   "feed_updated_at": {
     "raids": "2026-12-12T01:33:30Z",
-    "events": "2026-12-12T01:33:30Z",
+    "events": "2026-12-14T10:47:06Z",
     "researchTasks": "2026-12-12T01:33:30Z",
     "rocketLineups": "2026-10-12T17:30:07Z",
-    "eggPool": "2026-12-01T19:25:34Z"
+    "eggPool": "2026-12-14T10:47:06Z"
   },
   "raid_boss_count": 22,
-  "event_count": 61,
+  "event_count": 60,
   "research_task_count": 63,
   "rocket_lineup_count": 26,
-  "egg_pokemon_count": 71,
+  "egg_pokemon_count": 75,
   "official_news_count": 30,
   "community_news_count": 30,
-  "zh_translation_count": 638,
-  "zh_translations_added_this_run": 2,
+  "zh_translation_count": 644,
+  "zh_translations_added_this_run": 6,
   "translation_source": "Cached local Argos en-to-Traditional-Chinese model (English originals retained)",
   "pokemon_base_count": 1025,
   "pokemon_form_count": 770,
