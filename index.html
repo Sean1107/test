@@ -125,7 +125,7 @@
   <a class="skip" href="#practice">跳到作答區</a>
   <header class="mast">
     <div class="wrap">
-      <div class="topline"><span class="brand" id="brand">高三生物 · 第一段</span><nav class="subject-links" aria-label="切換科目"><a class="previous-site" id="biology-link" href="./index.html" aria-current="page">生物練習</a><a class="previous-site" id="chemistry-link" href="./index.html?subject=chemistry">化學大測練習</a><a class="previous-site" href="./chinese-practice.html">中文練習</a></nav></div>
+      <div class="topline"><span class="brand" id="brand">高三生物 · 第一段</span><nav class="subject-links" aria-label="切換科目"><a class="previous-site" id="biology-link" href="./index.html" aria-current="page">生物練習</a><a class="previous-site" id="chemistry-link" href="./index.html?subject=chemistry">化學大測練習</a><a class="previous-site" id="old-paper-link" href="./index.html?subject=chemistry&amp;paper=old">仿舊卷練習</a><a class="previous-site" href="./chinese-practice.html">中文練習</a></nav></div>
       <h1 id="site-title">生物練習站</h1>
       <p class="lead" id="site-lead">重做測驗與小測，練習同類新題，逐題核對答案。</p>
       <div class="chapter-line" id="chapter-line"><span>神經調節</span><span>體液調節</span><span>免疫調節</span><span>植物生命活動的調節</span></div>
@@ -335,13 +335,14 @@ caseQ('n-32',3,'胚芽鞘實驗','下列處理同樣接受左側單側光，其�
   long('4. 比較乙、丙，指出感受單側光的主要部位。','乙只遮尖端即失去向光彎曲，丙遮尖端以下仍可向光彎曲，說明感受單側光的主要部位是胚芽鞘尖端。')
 ],'感光主要在尖端，彎曲的生長部位主要在尖端以下。',{headers:['組別','處理'],rows:[['甲','完整胚芽鞘'],['乙','尖端套不透光小帽'],['丙','遮住尖端下方，尖端露出']]});
 
-const chemistryTopics = ['強弱酸與強弱鹼', '電離方程式', '離子方程式', '離子共存', '俗稱與分類', '物質推斷'];
-const chemistryTypes = ['選擇', '填充', '俗稱', '化學方程式', '電離方程式', '離子方程式', '推斷'];
+const chemistryTopics = ['強弱酸與強弱鹼', '電離方程式', '離子方程式', '離子共存', '俗稱與分類', '物質推斷', '溶液與實驗', '定量與氧化還原'];
+const chemistryTypes = ['選擇', '填充', '俗稱', '化學方程式', '電離方程式', '離子方程式', '推斷', '實驗與除雜'];
 const chemistrySource = '大測模擬';
-function chemistry(id, topic, type, stem, fields, explanation) {
+const oldPaperSource = '仿舊卷';
+function chemistry(id, topic, type, stem, fields, explanation, source = chemistrySource) {
   bank.push({
     id: 'chem-' + id,
-    topic: chemistryTopics[topic], type, source: chemistrySource, ref: type,
+    topic: chemistryTopics[topic], type, source, ref: type,
     stem, fields, explanation
   });
 }
@@ -419,11 +420,103 @@ chemistry('20', 5, '推斷', '兩瓶無色溶液分別含 Na₂SO₄ 和 NaCl。
    long('淨離子方程式', 'Ba²⁺ + SO₄²⁻ → BaSO₄↓')],
   '這兩個候選物中，只有硫酸鈉提供能與 Ba²⁺ 形成沉澱的 SO₄²⁻。');
 
+function oldChoice(id, topic, stem, options, correct, explanation) {
+  chemistry('old-' + id, topic, '選擇', stem, [{label:'選出一個答案', options, correct}], explanation, oldPaperSource);
+}
+function oldWritten(id, topic, type, stem, fields, explanation) {
+  chemistry('old-' + id, topic, type, stem, fields, explanation, oldPaperSource);
+}
+
+oldChoice('01', 5, '雷雨可使某些大氣成分轉化，最終增加土壤中的硝酸鹽。硝酸鹽中的哪種元素與這個過程有關？',
+  ['碳', '氮', '鈉', '鈣'], 1, '雷電可使氮氣與氧氣反應，經後續轉化可形成硝酸鹽。');
+oldChoice('02', 7, '下列哪一種常見氯化物不能用相應金屬與氯氣直接化合製得？',
+  ['MgCl₂', 'AlCl₃', 'FeCl₂', 'CuCl₂'], 2, '鐵與氯氣直接反應的產物是 FeCl₃。');
+oldChoice('03', 4, '以下哪組物質的分類正確？',
+  ['NaOH、Na₂CO₃ 都是鹼', 'H₂SO₄、NaHSO₄ 都是酸', 'CaO、Ca(OH)₂ 都是氧化物', 'NaHCO₃、K₂SO₄ 都是鹽'], 3,
+  'NaHCO₃ 是酸式鹽，K₂SO₄ 是正鹽。Ca(OH)₂ 是鹼，NaHSO₄ 是酸式鹽。');
+oldChoice('04', 6, '以光束照射下列分散系，哪一種最典型地呈現丁達爾效應？',
+  ['Fe(OH)₃ 膠體', '蔗糖溶液', '稀鹽酸', '氯化鉀溶液'], 0, '膠體粒子散射光線，從側面可見光路。');
+oldChoice('05', 6, '下列哪一個步驟屬於物理變化？',
+  ['銅器表面長出銅綠', '用酸去除碳酸鈣水垢', '把銅絲彎成花紋', '加熱小蘇打使它分解'], 2,
+  '把銅絲彎成花紋只改變形狀。其他選項都有新物質生成。');
+oldChoice('06', 3, '下列水溶液中，哪一種通常是無色？',
+  ['硫酸銅溶液', '氯化鎂溶液', '硝酸鐵(III)溶液', '高錳酸鉀溶液'], 1,
+  'Mg²⁺ 和 Cl⁻ 在一般水溶液中無色。Cu²⁺ 呈藍色，Fe³⁺ 常呈黃色，MnO₄⁻ 呈紫紅色。');
+oldChoice('07', 0, '按稀鹽酸近乎完全電離的課堂模型，哪一項代表可忽略的未電離溶質粒子？',
+  ['H₃O⁺', 'Cl⁻', 'H₂O', 'HCl 分子'], 3,
+  '主要溶質離子是 H₃O⁺ 和 Cl⁻，課本常把 H₃O⁺ 簡寫成 H⁺。水的自電離也使酸性溶液中仍有極少量 OH⁻。');
+oldChoice('08', 7, '等質量的 Mg 和 Al 分別與足量稀鹽酸完全反應。同溫同壓下，Mg 與 Al 所生成的 H₂ 體積比是多少？（Mg＝24，Al＝27）',
+  ['3∶4', '2∶3', '4∶3', '1∶1'], 0, '每 1 mol Mg 生成 1 mol H₂，每 1 mol Al 生成 1.5 mol H₂。等質量下比較 1/24 與 1.5/27，得 3∶4。');
+oldChoice('09', 0, '哪種氣體能使濕潤的紅色石蕊試紙變藍？',
+  ['CO₂', 'NH₃', 'CH₄', 'H₂'], 1, 'NH₃ 溶於試紙上的水，部分與水反應生成 OH⁻，令試紙變藍。');
+oldChoice('10', 6, '哪一種方法可以達到題述的提純目的？',
+  ['過濾除去食鹽水中已溶解的糖', '用磁鐵分開已混合的糖和食鹽', '加熱除去固體 Na₂CO₃ 中少量 NaHCO₃', '用水溶解後過濾以分開 BaSO₄ 和 BaCO₃'], 2,
+  'NaHCO₃ 受熱轉化為 Na₂CO₃、CO₂ 和 H₂O。BaSO₄ 和 BaCO₃ 都難溶於水。');
+oldChoice('11', 6, '哪個實驗安排能達到目的？',
+  ['用酚酞區分鹽酸和中性食鹽水', '用過濾分離兩種已混合的澄清鹽溶液', '加入 Na₂CO₃ 區分含 Ca²⁺ 和含 Ba²⁺ 的兩種溶液', '用光束區分 Fe(OH)₃ 膠體和澄清食鹽水'], 3,
+  'Fe(OH)₃ 膠體可見光路。Ca²⁺、Ba²⁺ 都可和 CO₃²⁻ 形成白色沉澱。');
+oldChoice('12', 5, '取同一未知溶液的兩份樣品，分別加入稀硫酸和 MgCl₂ 溶液，兩份均立即生成白色沉澱。哪種溶液符合？',
+  ['Ba(OH)₂', 'KOH', 'K₂CO₃', 'NaNO₃'], 0,
+  'Ba²⁺ 與 SO₄²⁻ 生成 BaSO₄，OH⁻ 與 Mg²⁺ 生成 Mg(OH)₂。酸加到 K₂CO₃ 會放氣，並不生成沉澱。');
+
+oldWritten('13', 4, '填充', '只用 H、O、C、Na 四種元素，依次寫出一個合適的例子。',
+  [formula('鹼性氧化物', 'Na₂O'), formula('鹼', 'NaOH'), formula('酸性氧化物', 'CO₂'),
+   formula('CO₂ 溶於水可形成的酸', 'H₂CO₃'), formula('正鹽', 'Na₂CO₃'), formula('酸式鹽', 'NaHCO₃')],
+  '先判斷物質類別。Na₂CO₃ 與 NaHCO₃ 都是鹽，後者的陰離子 HCO₃⁻ 仍可給出 H⁺。');
+oldWritten('14', 0, '填充', '在 NaHCO₃、NH₄NO₃、Na₂CO₃、Al(OH)₃ 中，判斷哪些可與足量 H⁺ 或 OH⁻ 反應。',
+  [formula('只與 H⁺ 反應', 'Na₂CO₃'), formula('只與 OH⁻ 反應', 'NH₄NO₃'),
+   long('兩者都能反應的兩種物質', 'NaHCO₃ 和 Al(OH)₃。'),
+   long('寫出 HCO₃⁻ 與 OH⁻ 反應的淨離子方程式', 'HCO₃⁻ + OH⁻ → CO₃²⁻ + H₂O')],
+  'HCO₃⁻ 遇酸可形成 CO₂ 和水，遇鹼則形成 CO₃²⁻。Al(OH)₃ 是兩性氫氧化物。');
+oldWritten('15', 4, '填充', '從天然存在的形態和化學用語回答。',
+  [blank('自然界中的金粒主要以甚麼狀態存在？', '游離態|單質|單質形態'),
+   blank('金在一般自然條件下化學性質如何？', '穩定|不活潑|很穩定'),
+   formula('單質金的化學式', 'Au')],
+  '天然金粒中的金主要以單質存在，也叫游離態。');
+oldWritten('16', 1, '填充', '按要求寫出化學用語，序號或係數自行留意。',
+  [formula('氮氣分子', 'N₂'), formula('氦原子', 'He'),
+   formula('保持氯氣化學性質的粒子', 'Cl₂'), long('m 個次氯酸根離子', 'mClO⁻')],
+  '右上角的 − 是單個離子的電荷，左側的 m 是離子數量。');
+oldWritten('17', 4, '俗稱', '按所給名稱或化學式填寫。',
+  [formula('氫硫酸的溶質', 'H₂S'), formula('燒鹼', 'NaOH'), blank('P₂O₅ 的名稱', '五氧化二磷|五氧化磷'),
+   blank('NaH₂PO₄ 的名稱', '磷酸二氫鈉'), formula('石灰石的主要成分', 'CaCO₃'),
+   blank('Cu₂(OH)₂CO₃ 的化學名稱', '鹼式碳酸銅|碱式碳酸铜')],
+  '氫硫酸是 H₂S 的水溶液，硫酸的化學式是 H₂SO₄。NaH₂PO₄ 中 H₂PO₄⁻ 是磷酸二氫根。');
+oldWritten('18', 5, '推斷', '兩個獨立情境。甲：小蘇打遇足量稀鹽酸放出氣體 A。乙：溶液 X 只可能是 Ba(OH)₂ 或 KOH，分別加入稀硫酸和氯化鎂的兩份 X 均出現白色沉澱。',
+  [formula('甲的氣體 A', 'CO₂'), long('使澄清石灰水變混濁的化學方程式', 'CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O'),
+   long('甲的淨離子方程式', 'HCO₃⁻ + H⁺ → CO₂↑ + H₂O'), formula('乙的溶質 X', 'Ba(OH)₂'),
+   long('乙加入稀硫酸時的淨離子方程式', 'Ba²⁺ + 2OH⁻ + 2H⁺ + SO₄²⁻ → BaSO₄↓ + 2H₂O'),
+   long('乙加入氯化鎂時的淨離子方程式', 'Mg²⁺ + 2OH⁻ → Mg(OH)₂↓')],
+  '乙與硫酸反應同時有沉澱和中和。若題目問整個反應，要把兩種變化都寫入方程式。');
+oldWritten('19', 6, '實驗與除雜', '以下三組的括號內是少量雜質。每組選試劑並寫出除雜反應的淨離子方程式。',
+  [long('Mg(OH)₂ 固體混有 Al(OH)₃：試劑', '足量 NaOH 溶液，反應後過濾，保留 Mg(OH)₂ 固體。'),
+   long('第一組淨離子方程式', 'Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻。若課堂採偏鋁酸根寫法：Al(OH)₃ + OH⁻ → AlO₂⁻ + 2H₂O。'),
+   long('FeCl₂ 溶液混有 FeCl₃：試劑', '加入足量鐵粉，反應後過濾除去剩餘鐵粉。'),
+   long('第二組淨離子方程式', 'Fe + 2Fe³⁺ → 3Fe²⁺'),
+   long('NaCl 溶液混有 Na₂SO₄：試劑', '加入適量 BaCl₂ 溶液，反應後過濾除去 BaSO₄ 沉澱。'),
+   long('第三組淨離子方程式', 'Ba²⁺ + SO₄²⁻ → BaSO₄↓')],
+  '先確定要保留的是濾液還是固體。除硫酸根時的「適量」可避免引入過量 Ba²⁺。');
+oldWritten('20', 5, '推斷', '無色溶液只可能含 Na₂CO₃、Na₂SO₄ 或 NaCl 其中一種。兩份樣品分別加足量稀鹽酸和 BaCl₂ 溶液，前者不冒氣泡，後者生成白色沉澱。',
+  [formula('必定含有的溶質', 'Na₂SO₄'),
+   long('一定不含的另外兩種候選溶質及排除依據', 'Na₂CO₃ 遇稀鹽酸應冒氣泡。NaCl 遇 BaCl₂ 不會生成沉澱。'),
+   long('生成白色沉澱的淨離子方程式', 'Ba²⁺ + SO₄²⁻ → BaSO₄↓')],
+  '用兩份新樣品分開測試，每條線索排除一個候選物。');
+oldWritten('21', 6, '實驗與除雜', '附加題。可選試劑：BaCl₂ 溶液、無水 CuSO₄、澱粉溶液、KSCN 溶液、酸化 AgNO₃ 溶液。每項寫出一種合適試劑及陽性現象。',
+  [long('① 稀 NaOH 溶液中的少量 Na₂CO₃', 'BaCl₂ 溶液，出現白色 BaCO₃ 沉澱。'),
+   long('② 有機溶劑中混入的水', '無水 CuSO₄，白色固體變藍。'),
+   long('③ KI 溶液中已生成的 I₂', '澱粉溶液，呈藍色或藍黑色。'),
+   long('④ FeSO₄ 溶液中的少量 Fe³⁺', 'KSCN 溶液，呈血紅色。'),
+   long('⑤ 稀硝酸酸化後的硝酸鈉溶液中混入的 Cl⁻', 'AgNO₃ 溶液，出現白色 AgCl 沉澱。')],
+  '檢驗題要分清現象與結論。例如「出現白色沉澱」是現象，「形成 AgCl」是對現象的解釋。');
+
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const isChemistry = params.get('subject') === 'chemistry';
+const isOldPaper = isChemistry && params.get('paper') === 'old';
 const subjectBank = bank.filter((q) => q.id.startsWith('chem-') === isChemistry);
-const byId = new Map(subjectBank.map((q, index) => [q.id, { ...q, number:index+1 }]));
+const byId = new Map(subjectBank.map((q, index) => [
+  q.id, { ...q, number: isOldPaper && q.source === oldPaperSource ? Number(q.id.slice(-2)) : index + 1 }
+]));
 const storageKey = isChemistry ? 'chemistry-practice-test-v1' : 'biology-practice-test-v1';
 let records = {};
 try { records = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { /* Storage may be blocked. */ }
@@ -431,7 +524,7 @@ let active = params.get('q');
 let missedOnly = false;
 let visible = [];
 const filters = ['topic','type','source'];
-const labels = { '填充':'填充題', '選擇':'選擇題', '問答':'問答題', '綜合':'綜合題', '判斷':'判斷題', '俗稱':'俗稱題', '化學方程式':'化學方程式', '電離方程式':'電離方程式', '離子方程式':'離子方程式', '推斷':'推斷題' };
+const labels = { '填充':'填充題', '選擇':'選擇題', '問答':'問答題', '綜合':'綜合題', '判斷':'判斷題', '俗稱':'俗稱題', '化學方程式':'化學方程式', '電離方程式':'電離方程式', '離子方程式':'離子方程式', '推斷':'推斷題', '實驗與除雜':'實驗與除雜' };
 const escapes = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => escapes[c]);
 const normalize = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[\s，,。；;、：:！!？?（）()「」→➡－\-]/g,'');
@@ -600,13 +693,19 @@ if (isChemistry) {
   $('site-lead').textContent = '練習強弱酸鹼、方程式、離子共存與俗稱，逐題核對答案。';
   $('chapter-line').innerHTML = chemistryTopics.map((topic) => '<span>' + esc(topic) + '</span>').join('');
   $('biology-link').removeAttribute('aria-current');
-  $('chemistry-link').setAttribute('aria-current', 'page');
+  $(isOldPaper ? 'old-paper-link' : 'chemistry-link').setAttribute('aria-current', 'page');
   $('search').placeholder = '例如：醋酸、沉澱、蘇打';
-  $('site-footer').textContent = '題目按課堂筆記和黑板題型編寫。作答與錯題記錄保存在目前的瀏覽器。';
+  $('site-footer').textContent = '題目按課堂筆記、黑板題型及舊卷編寫。作答與錯題記錄保存在目前的瀏覽器。';
+  if (isOldPaper) {
+    document.title = '化學仿舊卷練習';
+    $('site-title').textContent = '化學仿舊卷練習';
+    $('site-lead').textContent = '12 題單選、8 組填充與綜合題，另有 5 項檢驗附加題。';
+  }
 }
 setSelect('topic',isChemistry ? chemistryTopics : topics,'全部課題');
 setSelect('type',isChemistry ? chemistryTypes : types,'全部題型');
-setSelect('source',isChemistry ? [chemistrySource] : sources,'全部來源');
+setSelect('source',isChemistry ? [chemistrySource, oldPaperSource] : sources,'全部來源');
+if (isOldPaper) $('source').value = oldPaperSource;
 filters.forEach((key)=>$(key).addEventListener('change',applyFilters));
 $('search').addEventListener('input',applyFilters);
 $('missed-toggle').addEventListener('click',()=>{
