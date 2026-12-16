@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123b32">
-  <meta name="description" content="高三生物考試練習。涵蓋神經調節、體液調節、免疫調節及植物生命活動調節。">
+  <meta name="description" content="生物與化學大測練習。可按課題和題型篩選、逐題核對答案及重做錯題。">
   <title>高三生物練習站</title>
   <style>
     :root{color-scheme:light;--ink:#172c26;--muted:#486259;--line:#cddbd1;--paper:#fffef9;--wash:#edf2e9;--green:#165442;--dark:#12382f;--gold:#f5ce80;--mist:#e9f2e7;--error:#983e2b;--focus:#9b4b0c;--shadow:0 12px 36px #1f493512}
@@ -22,6 +22,7 @@
     .mast .wrap::after{position:absolute;content:"";z-index:-1;right:110px;top:-31px;width:236px;height:238px;border:1px solid #d5eeb22e;border-radius:61% 39% 63% 37%;transform:rotate(-20deg);box-shadow:0 0 0 18px #cee6b20c;pointer-events:none}
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .brand{font-size:.85rem;font-weight:700;letter-spacing:.13em;color:#d5e8d5}
+    .subject-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 16px}
     .previous-site{font-size:.86rem;color:#fffef2;text-underline-offset:.3em}
     .mast h1{font-size:clamp(2.2rem,5.8vw,4.15rem);line-height:1.1;letter-spacing:-.04em;margin:24px 0 13px;font-weight:800}
     .lead{color:#d6e7d5;font-size:clamp(.88rem,2vw,1.02rem)}
@@ -124,10 +125,10 @@
   <a class="skip" href="#practice">跳到作答區</a>
   <header class="mast">
     <div class="wrap">
-      <div class="topline"><span class="brand">高三生物 · 第一段</span><a class="previous-site" href="./chinese-practice.html">原有中文練習站 ↗</a></div>
-      <h1>生物練習站</h1>
-      <p class="lead">重做測驗與小測，練習同類新題，逐題核對答案。</p>
-      <div class="chapter-line"><span>神經調節</span><span>體液調節</span><span>免疫調節</span><span>植物生命活動的調節</span></div>
+      <div class="topline"><span class="brand" id="brand">高三生物 · 第一段</span><nav class="subject-links" aria-label="切換科目"><a class="previous-site" id="biology-link" href="./index.html" aria-current="page">生物練習</a><a class="previous-site" id="chemistry-link" href="./index.html?subject=chemistry">化學大測練習</a><a class="previous-site" href="./chinese-practice.html">中文練習</a></nav></div>
+      <h1 id="site-title">生物練習站</h1>
+      <p class="lead" id="site-lead">重做測驗與小測，練習同類新題，逐題核對答案。</p>
+      <div class="chapter-line" id="chapter-line"><span>神經調節</span><span>體液調節</span><span>免疫調節</span><span>植物生命活動的調節</span></div>
     </div>
   </header>
   <main class="wrap">
@@ -149,7 +150,7 @@
       </aside>
       <section class="panel q-card" id="practice" aria-label="作答區"></section>
     </div>
-    <p class="site-footer">原卷題目按圖片整理，部分題幹、圖表或有歧義的選項已重述。作答與錯題記錄保存在目前的瀏覽器。</p>
+    <p class="site-footer" id="site-footer">原卷題目按圖片整理，部分題幹、圖表或有歧義的選項已重述。作答與錯題記錄保存在目前的瀏覽器。</p>
   </main>
   <noscript><p class="wrap">請開啟 JavaScript 使用練習站。</p></noscript>
   <script>
@@ -334,16 +335,103 @@ caseQ('n-32',3,'胚芽鞘實驗','下列處理同樣接受左側單側光，其�
   long('4. 比較乙、丙，指出感受單側光的主要部位。','乙只遮尖端即失去向光彎曲，丙遮尖端以下仍可向光彎曲，說明感受單側光的主要部位是胚芽鞘尖端。')
 ],'感光主要在尖端，彎曲的生長部位主要在尖端以下。',{headers:['組別','處理'],rows:[['甲','完整胚芽鞘'],['乙','尖端套不透光小帽'],['丙','遮住尖端下方，尖端露出']]});
 
+const chemistryTopics = ['強弱酸與強弱鹼', '電離方程式', '離子方程式', '離子共存', '俗稱與分類', '物質推斷'];
+const chemistryTypes = ['選擇', '填充', '俗稱', '化學方程式', '電離方程式', '離子方程式', '推斷'];
+const chemistrySource = '大測模擬';
+function chemistry(id, topic, type, stem, fields, explanation) {
+  bank.push({
+    id: 'chem-' + id,
+    topic: chemistryTopics[topic], type, source: chemistrySource, ref: type,
+    stem, fields, explanation
+  });
+}
+function chemistryChoice(id, topic, stem, options, correct, explanation) {
+  chemistry(id, topic, '選擇', stem, [{label:'選出一個答案', options, correct}], explanation);
+}
+
+const formula = (label, answer) => ({ label, answers:[answer], formula:true });
+
+chemistryChoice('01', 0, '哪一組全部屬於強酸？',
+  ['碳酸、醋酸', '鹽酸、硝酸', '鹽酸、醋酸', '硝酸、碳酸'], 1,
+  'HCl 和 HNO₃ 在稀水溶液中近乎完全電離。H₂CO₃ 和 CH₃COOH 是弱酸。');
+chemistryChoice('02', 0, '哪一組全部屬於強鹼？',
+  ['KOH、氨水', '氨水、NaOH', 'NaOH、KOH', '氨水、醋酸'], 2,
+  'NaOH 和 KOH 溶於水後近乎完全解離。氨水屬弱鹼。');
+chemistryChoice('03', 0, '加水稀釋鹽酸後，哪項正確？',
+  ['濃度上升，仍是強酸', '變成弱酸', '變成強鹼', '濃度下降，仍是強酸'], 3,
+  '強弱描述電離程度，濃淡描述單位體積中溶質的量。');
+chemistryChoice('04', 3, '哪組能在無色、強酸性水溶液中大量共存？',
+  ['Na⁺、K⁺、NO₃⁻、Cl⁻', 'Na⁺、K⁺、CO₃²⁻、Cl⁻', 'Cu²⁺、K⁺、NO₃⁻、Cl⁻', 'Ba²⁺、Na⁺、SO₄²⁻、NO₃⁻'], 0,
+  'CO₃²⁻ 遇足量酸放出 CO₂，Cu²⁺ 令溶液呈藍色，Ba²⁺ 和 SO₄²⁻ 生成沉澱。');
+chemistryChoice('05', 3, '哪組能在強鹼性水溶液中大量共存？',
+  ['Cu²⁺、Na⁺、Cl⁻', 'NH₄⁺、K⁺、NO₃⁻', 'Na⁺、K⁺、NO₃⁻', 'Mg²⁺、K⁺、Cl⁻'], 2,
+  'Cu²⁺、Mg²⁺ 都可與 OH⁻ 形成沉澱，NH₄⁺ 與 OH⁻ 反應生成氨和水。');
+chemistryChoice('06', 2, '哪條是醋酸與 NaOH 溶液反應的淨離子方程式？',
+  ['H⁺ + OH⁻ → H₂O', 'CH₃COOH + OH⁻ → CH₃COO⁻ + H₂O', 'H⁺ + CH₃COO⁻ → CH₃COOH', 'CH₃COOH + OH⁻ → CH₃COO⁻ + H₂↑'], 1,
+  '醋酸是弱酸，在淨離子方程式中保留 CH₃COOH。');
+chemistry('07', 0, '填充', '填出強電解質與弱電解質在水中的電離程度。',
+  [blank('強電解質近乎怎樣電離？', '完全|全部'), blank('弱電解質怎樣電離？', '部分|不完全')],
+  '寫電離方程式時，可用 → 表示近乎完全電離，用 ⇌ 表示部分電離的平衡。');
+chemistry('08', 0, '填充', '填出酸鹼指示劑的顏色變化。',
+  [blank('酚酞在一般強鹼性溶液中呈甚麼顏色？', '粉紅色|粉紅|紅色|紅'),
+   blank('藍色石蕊遇酸會變成甚麼顏色？', '紅色|紅')],
+  '酚酞在常見鹼性測試下呈粉紅色。藍色石蕊遇酸變紅。');
+chemistry('09', 4, '俗稱', '寫出三種物質的化學式。',
+  [formula('燒鹼', 'NaOH'), formula('純鹼', 'Na₂CO₃'), formula('小蘇打', 'NaHCO₃')],
+  '燒鹼是鹼，純鹼和小蘇打是鹽。');
+chemistry('10', 4, '俗稱', '每種物質各寫一個俗稱。',
+  [blank('CaO', '生石灰'), blank('Ca(OH)₂', '熟石灰|消石灰'), blank('CuSO₄·5H₂O', '膽礬|藍礬')],
+  '膽礬的化學式要包括五個結晶水。');
+chemistry('11', 4, '俗稱', '寫出石膏和明礬的化學式。',
+  [formula('石膏', 'CaSO₄·2H₂O'), formula('明礬', 'KAl(SO₄)₂·12H₂O')],
+  '石膏是二水合硫酸鈣，明礬是十二水合硫酸鋁鉀。');
+chemistry('12', 1, '電離方程式', '寫出硝酸和氫氧化鉀在水中的電離方程式。',
+  [long('硝酸', 'HNO₃ → H⁺ + NO₃⁻'), long('氫氧化鉀', 'KOH → K⁺ + OH⁻')],
+  '兩者在稀水溶液中近乎完全電離。');
+chemistry('13', 1, '電離方程式', '寫出醋酸和氨水在水中形成離子的方程式。',
+  [long('醋酸', 'CH₃COOH ⇌ H⁺ + CH₃COO⁻'), long('氨水', 'NH₃ + H₂O ⇌ NH₄⁺ + OH⁻')],
+  '兩者都用可逆符號。若課堂採用一水合氨寫法，按老師要求寫 NH₃·H₂O ⇌ NH₄⁺ + OH⁻。');
+chemistry('14', 1, '電離方程式', '寫出硫酸鋁和碳酸氫鈉在水中的電離方程式。',
+  [long('硫酸鋁', 'Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻'), long('碳酸氫鈉', 'NaHCO₃ → Na⁺ + HCO₃⁻')],
+  '多原子離子整組保留，另外檢查係數和總電荷。');
+chemistry('15', 2, '化學方程式', '混合氯化鋇溶液和硫酸鈉溶液，寫出兩種方程式和旁觀離子。',
+  [long('已配平的化學方程式', 'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl'),
+   long('淨離子方程式', 'Ba²⁺ + SO₄²⁻ → BaSO₄↓'),
+   long('兩種旁觀離子', 'Na⁺、Cl⁻')],
+  '硫酸鋇是沉澱，鈉離子和氯離子留在溶液中。');
+chemistry('16', 2, '化學方程式', '小蘇打溶液加入足量稀鹽酸，寫出兩種方程式。',
+  [long('已配平的化學方程式', 'NaHCO₃ + HCl → NaCl + CO₂↑ + H₂O'),
+   long('淨離子方程式', 'HCO₃⁻ + H⁺ → CO₂↑ + H₂O')],
+  '小蘇打提供 HCO₃⁻，每個 HCO₃⁻ 需要一個 H⁺。');
+chemistry('17', 2, '離子方程式', '有人把石灰石與足量稀鹽酸寫成 CO₃²⁻ + 2H⁺ → CO₂↑ + H₂O。改正並解釋。',
+  [long('正確方程式', 'CaCO₃ + 2H⁺ → Ca²⁺ + CO₂↑ + H₂O'),
+   long('解釋', '石灰石中的 CaCO₃ 是難溶固體，要保留完整化學式。')],
+  '判斷是否拆寫時，要先確認物質在題目中的狀態。');
+chemistry('18', 2, '離子方程式', '銅片放入 FeCl₃ 溶液，生成 Fe²⁺ 和 Cu²⁺。寫出淨離子方程式。',
+  [long('淨離子方程式', 'Cu + 2Fe³⁺ → Cu²⁺ + 2Fe²⁺')],
+  'Cu 失去兩個電子，兩個 Fe³⁺ 各得到一個電子。兩側總電荷都是 +6。');
+chemistry('19', 5, '推斷', '無色溶液只可能是 Na₂CO₃、Na₂SO₄ 或 NaCl。加入足量稀鹽酸後冒泡，氣體使澄清石灰水變混濁。',
+  [formula('原溶液中的溶質', 'Na₂CO₃'), formula('氣體', 'CO₂'),
+   long('石灰水變混濁的化學方程式', 'CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O')],
+  '三個候選物中，碳酸鈉遇足量稀鹽酸會放出二氧化碳。');
+chemistry('20', 5, '推斷', '兩瓶無色溶液分別含 Na₂SO₄ 和 NaCl。只用硝酸鋇溶液，如何辨認？',
+  [long('步驟、現象和結論', '各取少量於不同試管，分別加入硝酸鋇溶液。產生白色沉澱的是 Na₂SO₄ 溶液，無明顯變化的是 NaCl 溶液。'),
+   long('淨離子方程式', 'Ba²⁺ + SO₄²⁻ → BaSO₄↓')],
+  '這兩個候選物中，只有硫酸鈉提供能與 Ba²⁺ 形成沉澱的 SO₄²⁻。');
+
 const $ = (id) => document.getElementById(id);
-const byId = new Map(bank.map((q, index) => [q.id, { ...q, number:index+1 }]));
-const storageKey = 'biology-practice-test-v1';
+const params = new URLSearchParams(location.search);
+const isChemistry = params.get('subject') === 'chemistry';
+const subjectBank = bank.filter((q) => q.id.startsWith('chem-') === isChemistry);
+const byId = new Map(subjectBank.map((q, index) => [q.id, { ...q, number:index+1 }]));
+const storageKey = isChemistry ? 'chemistry-practice-test-v1' : 'biology-practice-test-v1';
 let records = {};
 try { records = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { /* Storage may be blocked. */ }
-let active = new URLSearchParams(location.search).get('q');
+let active = params.get('q');
 let missedOnly = false;
 let visible = [];
 const filters = ['topic','type','source'];
-const labels = { '填充':'填充題', '選擇':'選擇題', '問答':'問答題', '綜合':'綜合題', '判斷':'判斷題' };
+const labels = { '填充':'填充題', '選擇':'選擇題', '問答':'問答題', '綜合':'綜合題', '判斷':'判斷題', '俗稱':'俗稱題', '化學方程式':'化學方程式', '電離方程式':'電離方程式', '離子方程式':'離子方程式', '推斷':'推斷題' };
 const escapes = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => escapes[c]);
 const normalize = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[\s，,。；;、：:！!？?（）()「」→➡－\-]/g,'');
@@ -362,9 +450,9 @@ function setSelect(id, options, first) {
 }
 
 function renderMetrics() {
-  const valid = bank.map((q) => records[q.id]).filter(Boolean);
+  const valid = subjectBank.map((q) => records[q.id]).filter(Boolean);
   $('metrics').innerHTML = [
-    [bank.length,'題組'],[valid.filter(r=>r.checked).length,'已核對'],
+    [subjectBank.length,'題組'],[valid.filter(r=>r.checked).length,'已核對'],
     [valid.filter(isMissed).length,'錯題'],[valid.filter(isPending).length,'待自評']
   ].map(([n,label]) => '<span class="metric"><strong>' + n + '</strong>' + label + '</span>').join('');
   $('missed-toggle').setAttribute('aria-pressed', String(missedOnly));
@@ -435,6 +523,10 @@ function renderField(field, i, value) {
 
 function isCorrect(field, entry) {
   if (field.options) return entry === String(field.correct);
+  if (field.formula) {
+    const normalizeFormula = (value) => String(value ?? '').normalize('NFKC').replace(/\s/g, '').replace(/[・∙⋅•.]/g, '·');
+    return field.answers.some((answer) => normalizeFormula(answer) === normalizeFormula(entry));
+  }
   return field.answers.some((answer)=>normalize(answer)===normalize(entry));
 }
 
@@ -501,9 +593,20 @@ function applyFilters() {
   renderAll();
 }
 
-setSelect('topic',topics,'全部課題');
-setSelect('type',types,'全部題型');
-setSelect('source',sources,'全部來源');
+if (isChemistry) {
+  document.title = '化學大測練習站';
+  $('brand').textContent = '化學大測';
+  $('site-title').textContent = '化學大測練習站';
+  $('site-lead').textContent = '練習強弱酸鹼、方程式、離子共存與俗稱，逐題核對答案。';
+  $('chapter-line').innerHTML = chemistryTopics.map((topic) => '<span>' + esc(topic) + '</span>').join('');
+  $('biology-link').removeAttribute('aria-current');
+  $('chemistry-link').setAttribute('aria-current', 'page');
+  $('search').placeholder = '例如：醋酸、沉澱、蘇打';
+  $('site-footer').textContent = '題目按課堂筆記和黑板題型編寫。作答與錯題記錄保存在目前的瀏覽器。';
+}
+setSelect('topic',isChemistry ? chemistryTopics : topics,'全部課題');
+setSelect('type',isChemistry ? chemistryTypes : types,'全部題型');
+setSelect('source',isChemistry ? [chemistrySource] : sources,'全部來源');
 filters.forEach((key)=>$(key).addEventListener('change',applyFilters));
 $('search').addEventListener('input',applyFilters);
 $('missed-toggle').addEventListener('click',()=>{
