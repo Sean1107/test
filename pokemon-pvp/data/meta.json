@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T01:29+00:00",
+  "updated_at": "2026-12-17T08:39+00:00",
   "datasets": [
     "pokemon",
     "moves",
@@ -27,17 +27,17 @@
   "stale_datasets": [],
   "source": "WatWowMap / PvPoke / PoGO API / Leek Duck",
   "raid_source": "Leek Duck via Leak Duck API",
-  "raid_updated_at": "2026-12-16T04:21:33Z",
+  "raid_updated_at": "2026-12-17T03:16:53Z",
   "feed_updated_at": {
-    "raids": "2026-12-16T04:21:33Z",
-    "events": "2026-12-16T04:21:33Z",
-    "researchTasks": "2026-12-16T04:21:33Z",
+    "raids": "2026-12-17T03:16:53Z",
+    "events": "2026-12-17T03:16:53Z",
+    "researchTasks": "2026-12-17T03:16:53Z",
     "rocketLineups": "2026-10-12T17:30:07Z",
     "eggPool": "2026-12-14T10:47:06Z"
   },
-  "raid_boss_count": 23,
-  "event_count": 82,
-  "research_task_count": 63,
+  "raid_boss_count": 16,
+  "event_count": 79,
+  "research_task_count": 59,
   "rocket_lineup_count": 26,
   "egg_pokemon_count": 75,
   "official_news_count": 30,
