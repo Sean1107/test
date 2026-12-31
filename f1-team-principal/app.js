@@ -196,7 +196,7 @@ function render() {
   $("#principal-avatar").textContent = state.principal.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
   $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.screen === state.screen));
   const content = $("#screen-content");
-  const renderers = { overview: renderOverview, development: renderDevelopment, race: renderRace, standings: renderStandings, boardroom: renderBoardroom };
+  const renderers = { overview: renderOverview, development: renderDevelopment, race: renderRace, standings: renderStandings, boardroom: renderBoardroom, calendar: renderCalendar };
   content.innerHTML = (renderers[state.screen] || renderOverview)();
   bindScreenEvents();
 }
@@ -364,6 +364,35 @@ function logLine(line) {
   return `<div class="log-line"><span class="log-time">${line.time}</span><span>${line.text}</span></div>`;
 }
 
+function renderCalendar() {
+  const rows = calendar.map((race, index) => {
+    const done = index < state.round;
+    const current = index === state.round;
+    const cls = done ? "good" : current ? "active" : "";
+    return `<div class="card panel" style="margin-bottom:10px"><div class="panel-heading"><div><h2>第 ${index + 1} 站 · ${race.name}</h2><p>${race.city} · ${race.type} · ${race.laps} 圈 · ${race.climate}</p></div><span class="status-chip ${cls}">${done ? "已完成" : current ? "目前賽事" : "未開始"}</span></div>${current ? '<button class="action-button" data-skip-race>跳過整站並模擬結果</button>' : ""}</div>`;
+  }).join("");
+  return pageHeading("SEASON CALENDAR", "賽事日程", "管理 24 站賽季，完整比賽或快速模擬下一站") + rows;
+}
+
+function skipRace() {
+  if (!state || state.seasonOver) return;
+  const race = currentTrack();
+  const strength = teamStrength({ stats: state.stats, drivers: state.drivers });
+  const position = clamp(Math.round(14 - (strength - 75) * .35 + randomBetween(-2, 2)), 1, 20);
+  const points = pointsFor(position);
+  state.standings.teams[state.teamId] = (state.standings.teams[state.teamId] || 0) + points;
+  state.standings.drivers[state.drivers[0].name].points += points;
+  state.budget += 2 + points * .2;
+  state.morale = clamp(state.morale + (position <= 10 ? 2 : -2), 20, 100);
+  state.raceResults.push({ round: state.round + 1, race, driverName: state.drivers[0].name, position, points, teamPoints: points, revenue: 2 + points * .2, cost: 1, weather: race.climate });
+  state.round += 1;
+  state.seasonOver = state.round >= calendar.length;
+  state.screen = "calendar";
+  saveState(false);
+  render();
+  showToast(`已模擬 ${race.name}：P${position}，+${points} 分`);
+}
+
 function renderStandings() {
   const teamRows = getTeamStandingRows();
   const driverRows = getDriverStandingRows();
@@ -402,7 +431,7 @@ function bindScreenEvents() {
     saveState(false);
     render();
   }));
-  $$('[data-event-choice]').forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));
+  $("[data-event-choice]").forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));\n  $("[data-skip-race]")?.addEventListener("click", skipRace);
   $("[data-continue-season]")?.addEventListener("click", continueSeason);
   $("[data-reset-from-finale]")?.addEventListener("click", resetGame);
   ["downforce", "balance", "ride"].forEach((key) => { const input = $(`#setup-${key}`); input?.addEventListener("input", () => { $(`#setup-${key}-value`).textContent = input.value; }); });
