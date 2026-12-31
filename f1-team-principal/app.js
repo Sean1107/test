@@ -70,6 +70,21 @@ const currentTrack = () => calendar[state?.round || 0];
 const getTeamStandingRows = () => Object.entries(state.standings.teams).map(([id, points]) => ({ team: teamById(id), points })).sort((a, b) => b.points - a.points);
 const getDriverStandingRows = () => Object.values(state.standings.drivers).sort((a, b) => b.points - a.points);
 
+const telemetryDefaults = () => ({ battery: true, harvest: true, deploy: true, lapTime: true, gap: true, tyre: true, reliability: true, radio: true });
+function ensureRaceModel(raceState) {
+  if (!raceState) return;
+  raceState.telemetry = { ...telemetryDefaults(), ...(raceState.telemetry || {}) };
+  raceState.lap = Number.isFinite(raceState.lap) && raceState.lap > 0 ? raceState.lap : 1;
+  raceState.battery = Number.isFinite(raceState.battery) ? clamp(raceState.battery, 0, 100) : 100;
+  raceState.qualifyingSession = raceState.qualifyingSession || 1;
+  raceState.qualifyingBattery = Number.isFinite(raceState.qualifyingBattery) ? clamp(raceState.qualifyingBattery, 0, 100) : 100;
+  raceState.qualifyingTimes = raceState.qualifyingTimes || [];
+  raceState.lapHistory = raceState.lapHistory || [];
+  raceState.energyUsed = Number.isFinite(raceState.energyUsed) ? raceState.energyUsed : 0;
+  raceState.energyHarvested = Number.isFinite(raceState.energyHarvested) ? raceState.energyHarvested : 0;
+  raceState.tyreTemp = Number.isFinite(raceState.tyreTemp) ? raceState.tyreTemp : 92;
+}
+
 function showToast(message) {
   const el = $("#toast");
   el.textContent = message;
@@ -279,8 +294,24 @@ function renderRaceBriefing(race) {
 
 function renderQualifying(race) {
   const c = state.currentRace;
-  return `${pageHeading("RACE CONTROL", `${race.name} · 排位賽`, `${race.city} · FP1 已完成，車手正在等待出場`, `<span class="pill">準備排位</span>`)}
-    <div class="grid grid-2"><div class="card panel"><div class="panel-heading"><div><h2>練習回報</h2><p>你的工程團隊已完成第一輪分析</p></div><span class="status-chip good">SETUP LOCKED</span></div><div class="log-box">${c.log.map(logLine).join("")}</div><div class="alert" style="margin-top:16px"><strong>最後決定</strong><span>排位賽可以使用更高的引擎模式。較高風險會增加抓住前排的機會，但也會消耗可靠性。</span></div><div class="action-row"><button class="action-button primary" id="run-qualifying">模擬排位賽 →</button></div></div><div class="card panel"><div class="panel-heading"><div><h2>目前設定</h2><p>你在賽前簡報中選擇的方向</p></div></div>${setupSummary(c.setup)}<div class="driver-note"><div class="driver-cell"><span class="driver-number">#${state.drivers[0].number}</span><strong class="driver-name">${state.drivers[0].name}</strong></div><div class="driver-cell" style="margin-top:12px"><span class="driver-number">#${state.drivers[1].number}</span><strong class="driver-name">${state.drivers[1].name}</strong></div></div></div></div>`;
+  ensureRaceModel(c);
+  const session = c.qualifyingSession || 1;
+  const sessionLabel = `Q${session}`;
+  const currentSessionTimes = c.qualifyingTimes.filter((item) => item.session === sessionLabel);
+  const currentBest = currentSessionTimes.length ? `${Math.min(...currentSessionTimes.map((item) => item.lapTime)).toFixed(3)}s` : "—";
+  const modes = [
+    ["safe", "保守", "留住電量，圈速較慢，失誤風險最低"],
+    ["standard", "標準", "正常部署，兼顧圈速和電量"],
+    ["push", "全力沖刺", "最大化單圈性能，直接爭取前排" ]
+  ];
+  const previous = c.qualifyingTimes.length ? c.qualifyingTimes.slice().reverse().map((item) => logLine({ time: item.session, text: `${item.modeLabel} · ${item.lapTime.toFixed(3)}s · ${item.batteryEnd}% 電量` })).join("") : c.log.map(logLine).join("");
+  return `${pageHeading("RACE CONTROL", `${race.name} · 排位賽 ${sessionLabel}`, `${race.city} · 每個飛行圈都可以選擇是否全力沖刺`, `<span class="pill">${sessionLabel} / 3</span>`)}
+    <div class="grid grid-2"><div class="card panel"><div class="panel-heading"><div><h2>${sessionLabel} 飛行圈</h2><p>排位賽使用獨立電池，進入下一節會重新充滿</p></div><span class="status-chip good">QUALIFYING MODE</span></div>
+      <div class="race-facts"><div class="race-fact">目前電量<strong>${Math.round(c.qualifyingBattery)}%</strong></div><div class="race-fact">本節最好圈速<strong>${currentBest}</strong></div><div class="race-fact">已完成<strong>${session - 1} / 3</strong></div></div>
+      <div class="progress-track" style="height:10px;margin:18px 0 16px"><div class="progress-fill" style="width:${c.qualifyingBattery}%"></div></div>
+      <div class="event-choices qualifying-choices">${modes.map(([value, title, desc]) => `<button class="event-choice" data-qualifying-mode="${value}"><strong>${title}</strong><small>${desc}</small></button>`).join("")}</div>
+      <div class="alert" style="margin-top:16px"><strong>領隊提示</strong><span>${session === 3 ? "Q3 是最後一次機會，想爭取前排可以選全力沖刺。" : "每一節排位都有獨立電池，現在保留電量不會帶到下一節。"}</span></div>
+    </div><div class="card panel"><div class="panel-heading"><div><h2>排位紀錄</h2><p>車隊工程師會記錄每一次飛行圈</p></div></div><div class="log-box">${previous}</div>${session === 3 && c.qualifyingTimes.length >= 2 ? `<div class="alert" style="margin-top:16px"><strong>目前預測</strong><span>全力沖刺有機會改善單圈，但會增加鎖輪和失誤風險。你可以自行決定最後一圈是否押注。</span></div>` : ""}</div></div>`;
 }
 
 function setupSummary(setup) {
@@ -289,12 +320,30 @@ function setupSummary(setup) {
 
 function renderLiveRace(race) {
   const c = state.currentRace;
-  const phaseLabels = ["起步階段", "中段攻防", "輪胎窗口", "最後衝刺"];
-  const progress = clamp((c.phase / 4) * 100, 0, 100);
-  const choices = c.phase === 0 ? [["push", "爭取起步位置", "冒險搶攻，可能在第一圈贏得數個位置"], ["standard", "保持標準節奏", "保護輪胎並觀察前車動態"], ["save", "保護輪胎", "讓對手先消耗，為後段留資源"]] : c.phase === 1 ? [["push", "進攻超車", "使用高引擎模式追擊前車"], ["standard", "維持節奏", "在 DRS 距離內等待機會"], ["pit", "提早進站", "切換到乾淨賽道，承受較長的後段"]] : c.phase === 2 ? [["push", "延長進攻", "如果輪胎仍然健康，可以再壓一段"], ["standard", "準備正常進站", "平衡位置與輪胎壽命"], ["pit", "現在進站", "執行計劃中的進站，考驗 pit crew"]] : [["push", "最後衝刺", "把所有性能放到最後幾圈"], ["standard", "穩住結果", "避免不必要的失誤"], ["save", "安全帶回終點", "降低 DNF 風險，確保積分"]];
-  return `${pageHeading("RACE CONTROL", `${race.name} · 比賽進行中`, `${race.city} · ${phaseLabels[c.phase]} · 你的指令會影響結果`, `<span class="pill">LAP ${c.lap} / ${race.laps}</span>`)}
-    <div class="card panel" style="margin-bottom:16px"><div class="panel-heading"><div><h2>車隊頻道</h2><p>${c.weather} · ${c.tireLabel} · ${c.pitStops} 次進站</p></div><span class="status-chip ${c.position <= 10 ? "good" : ""}">P${c.position > 20 ? "DNF" : c.position}</span></div><div class="progress-track" style="height:10px"><div class="progress-fill" style="width:${progress}%"></div></div><div class="race-facts"><div class="race-fact">上一段指令<strong>${c.driverOrder || "守住位置"}</strong></div><div class="race-fact">目前位置<strong>${c.position > 20 ? "DNF" : `P${c.position}`}</strong></div><div class="race-fact">與前車差距<strong>${c.gap.toFixed(1)}s</strong></div><div class="race-fact">輪胎狀態<strong>${Math.round(c.tyreLife)}%</strong></div><div class="race-fact">可靠性<strong>${Math.round(c.reliability)}%</strong></div><div class="race-fact">ERS 電量<strong>${Math.round(c.ers ?? 100)}%</strong></div></div></div>
-    <div class="grid grid-2"><div class="card panel"><div class="panel-heading"><div><h2>下一個指令</h2><p>選擇後會推進一段比賽</p></div></div><div class="form-row"><label for="driver-order">車手指令</label><select id="driver-order"><option value="hold">守住位置</option><option value="attack">主動進攻</option><option value="manage">管理輪胎</option><option value="team">讓車／車隊優先</option></select></div><div class="form-row"><label for="ers-mode">ERS 模式</label><select id="ers-mode"><option value="harvest">回收 · +12%</option><option value="balanced" selected>平衡 · 維持</option><option value="deploy">部署 · -18%</option><option value="overtake">超車 · -30%</option></select></div><div class="event-choices">${choices.map(([value, title, desc]) => `<button class="event-choice race-choice" data-race-action="${value}"><strong>${title}</strong><small>${desc}</small></button>`).join("")}</div><div class="alert" style="margin-top:15px"><strong>策略部門</strong><span>${c.phase === 2 && c.tyreLife < 45 ? "輪胎已接近臨界點，進站會比繼續留在賽道安全。" : c.position <= 5 ? "你現在在爭冠區域，任何決定都會放大收益與代價。" : "保持冷靜，先看清楚前車和輪胎差距。"}</span></div></div><div class="card panel"><div class="panel-heading"><div><h2>比賽紀錄</h2><p>即時工程通訊</p></div></div><div class="log-box">${c.log.slice().reverse().map(logLine).join("")}</div></div></div>`;
+  ensureRaceModel(c);
+  const progress = clamp(((c.lap - 1) / race.laps) * 100, 0, 100);
+  const telemetry = c.telemetry;
+  const telemetryCards = [
+    ["battery", "電池", `${Math.round(c.battery)}%`, "目前可部署電量", "#5ce1e6"],
+    ["harvest", "本圈回收", `+${Math.round(c.lastHarvest || 0)}%`, "煞車與收油回充", "#67d59a"],
+    ["deploy", "本圈部署", `-${Math.round(c.lastDeploy || 0)}%`, "ERS 輸出", "#ffcf67"],
+    ["lapTime", "上一圈", c.lastLapTime ? `${c.lastLapTime.toFixed(3)}s` : "—", "模擬圈速", "#4ca5ff"],
+    ["gap", "前車差距", `${c.gap.toFixed(1)}s`, "賽道位置", "#4ca5ff"],
+    ["tyre", "輪胎狀態", `${Math.round(c.tyreLife)}% / ${Math.round(c.tyreTemp)}°C`, "壽命 / 溫度", "#ff9e7a"],
+    ["reliability", "車況可靠性", `${Math.round(c.reliability)}%`, "故障風險指標", "#67d59a"]
+  ].filter(([key]) => telemetry[key]).map(([key, label, value, note, accent]) => metricCard(label, value, note, "·", accent)).join("");
+  const modeOptions = [["harvest", "回收", "盡量收油和煞車，增加電池"], ["balanced", "平衡", "小量部署，保留電量"], ["deploy", "部署", "明顯加速，消耗中量電量"], ["overtake", "超車", "最大部署，爭取立即超車"]];
+  const selectedDriver = state.drivers[0];
+  return `${pageHeading("RACE CONTROL", `${race.name} · 第 ${c.lap} 圈`, `${race.city} · 逐圈車隊指令 · ${selectedDriver.name} 正在駕駛`, `<span class="pill">LAP ${c.lap} / ${race.laps}</span>`)}
+    <div class="card panel" style="margin-bottom:16px"><div class="panel-heading"><div><h2>逐圈遙測</h2><p>${c.weather} · ${c.tyreLabel} · ${c.pitStops} 次進站</p></div><span class="status-chip ${c.position <= 10 ? "good" : ""}">P${c.position > 20 ? "DNF" : c.position}</span></div><div class="progress-track" style="height:10px"><div class="progress-fill" style="width:${progress}%"></div></div><div class="grid grid-4" style="margin-top:14px">${telemetryCards || `<div class="alert">請在下方選擇要顯示的遙測資料。</div>`}</div></div>
+    <div class="grid grid-2"><div class="card panel"><div class="panel-heading"><div><h2>第 ${c.lap} 圈指令</h2><p>設定後按一次，模擬器只會推進一圈</p></div><span class="status-chip">MANUAL LAP CONTROL</span></div>
+      <div class="form-row"><label for="ers-mode">ERS 電量模式</label><select id="ers-mode">${modeOptions.map(([value, title, desc]) => `<option value="${value}">${title} · ${desc}</option>`).join("")}</select></div>
+      <div class="form-row"><label for="lap-pace">輪胎節奏</label><select id="lap-pace"><option value="conserve">保護輪胎</option><option value="standard" selected>標準節奏</option><option value="push">進攻節奏</option></select></div>
+      <div class="form-row"><label for="lap-pit">進站指令</label><select id="lap-pit"><option value="stay" selected>留在賽道</option><option value="pit">本圈進站</option></select></div>
+      <div class="form-row"><label for="lap-driver">車手指令</label><select id="lap-driver"><option value="manage" selected>管理差距</option><option value="attack">尋找超車機會</option><option value="defend">防守位置</option><option value="team">服從車隊策略</option></select></div>
+      <div class="action-row"><button class="action-button primary" data-race-action="lap">執行第 ${c.lap} 圈 →</button></div>
+      <div class="alert" style="margin-top:15px"><strong>ERS 模式</strong><span>回收會增加電池但犧牲圈速。部署和超車會消耗電池，煞車及收油會在每圈結束時自動回充。</span></div>
+    </div><div class="card panel"><div class="panel-heading"><div><h2>顯示遙測項目</h2><p>你可以自行選擇要在上方顯示的資料</p></div></div><div class="telemetry-toggle-list">${[["battery", "電池百分比"], ["harvest", "本圈回收量"], ["deploy", "本圈部署量"], ["lapTime", "上一圈圈速"], ["gap", "前車差距"], ["tyre", "輪胎壽命與溫度"], ["reliability", "車況可靠性"], ["radio", "工程師訊息"]].map(([key, label]) => `<label class="telemetry-toggle"><input type="checkbox" data-telemetry="${key}" ${telemetry[key] ? "checked" : ""}><span>${label}</span></label>`).join("")}</div><div class="panel-heading" style="margin-top:18px"><div><h2>工程通訊</h2><p>最新圈段紀錄</p></div></div>${telemetry.radio ? `<div class="log-box">${c.log.slice().reverse().slice(0, 8).map(logLine).join("")}</div>` : `<div class="alert">工程師訊息已隱藏。你仍然可以繼續執行每一圈。</div>`}</div></div>`;
 }
 
 function renderPostRace(race) {
@@ -303,7 +352,7 @@ function renderPostRace(race) {
   const nextText = state.round + 1 >= calendar.length ? "查看賽季總結" : "返回賽季總覽";
   return `${pageHeading("RACE CONTROL", `${race.name} · 比賽結束`, `${race.city} · 車隊頻道已關閉，現在檢討結果`, `<span class="status-chip good">CHEQUERED FLAG</span>`)}
     <div class="card result-card"><div><div class="result-position">${result.position > 20 ? "DNF" : result.position}<small>${result.position <= 20 ? ordinal(result.position) : ""}</small></div><div class="result-headline">${result.position <= 3 ? "頒獎台完成，整個車隊都值得掌聲。" : result.position <= 10 ? "帶回寶貴積分。" : result.position > 20 ? "這站未能完成，下一站重新來過。" : "速度還在，結果可以更好。"}</div><div class="result-sub">${result.driverName} · ${race.name} · ${result.weather}</div></div><div class="result-points"><strong>+${result.points}</strong><span>車手積分 · 車隊 +${result.teamPoints}</span></div></div>
-    <div class="grid grid-2" style="margin-top:16px"><div class="card panel"><div class="panel-heading"><div><h2>工程總結</h2><p>本週末的關鍵紀錄</p></div></div><div class="log-box">${c.log.slice().reverse().map(logLine).join("")}</div><div class="race-facts" style="margin-top:16px"><div class="race-fact">進站<strong>${c.pitStops} 次</strong></div><div class="race-fact">消耗預算<strong>${formatMoney(result.cost)}</strong></div><div class="race-fact">贊助收入<strong>+${formatMoney(result.revenue)}</strong></div></div></div>${state.pendingEvent ? renderEventCard() : `<div class="card panel"><div class="panel-heading"><div><h2>下一步</h2><p>研發部門已準備好迎接下一站</p></div></div><div class="alert"><strong>賽季進度</strong><span>你可以先到車輛研發分配資源，再返回總覽查看車隊排名。</span></div><div class="action-row"><button class="action-button primary" data-continue-season>${nextText} →</button><button class="action-button" data-go-screen="development">查看研發</button></div></div>`}</div>`;
+    <div class="grid grid-2" style="margin-top:16px"><div class="card panel"><div class="panel-heading"><div><h2>工程總結</h2><p>本週末的關鍵紀錄</p></div></div><div class="log-box">${c.log.slice().reverse().map(logLine).join("")}</div><div class="race-facts" style="margin-top:16px"><div class="race-fact">完成圈數<strong>${c.lapHistory?.length || 0} 圈</strong></div><div class="race-fact">進站<strong>${c.pitStops} 次</strong></div><div class="race-fact">ERS 回收<strong>+${Math.round(c.energyHarvested || 0)}%</strong></div><div class="race-fact">ERS 部署<strong>-${Math.round(c.energyUsed || 0)}%</strong></div><div class="race-fact">消耗預算<strong>${formatMoney(result.cost)}</strong></div><div class="race-fact">贊助收入<strong>+${formatMoney(result.revenue)}</strong></div></div></div>${state.pendingEvent ? renderEventCard() : `<div class="card panel"><div class="panel-heading"><div><h2>下一步</h2><p>研發部門已準備好迎接下一站</p></div></div><div class="alert"><strong>賽季進度</strong><span>你可以先到車輛研發分配資源，再返回總覽查看車隊排名。</span></div><div class="action-row"><button class="action-button primary" data-continue-season>${nextText} →</button><button class="action-button" data-go-screen="development">查看研發</button></div></div>`}</div>`;
 }
 
 function renderEventCard() {
@@ -344,8 +393,15 @@ function bindScreenEvents() {
   $$('[data-go-screen]').forEach((button) => button.addEventListener("click", () => { state.screen = button.dataset.goScreen; closeMobileMenu(); render(); }));
   $$('[data-upgrade]').forEach((button) => button.addEventListener("click", () => buyUpgrade(button.dataset.upgrade)));
   $("#begin-weekend")?.addEventListener("click", startWeekend);
-  $("#run-qualifying")?.addEventListener("click", runQualifying);
+  $$('[data-qualifying-mode]').forEach((button) => button.addEventListener("click", () => runQualifyingLap(button.dataset.qualifyingMode)));
   $$('[data-race-action]').forEach((button) => button.addEventListener("click", () => advanceRace(button.dataset.raceAction)));
+  $$('[data-telemetry]').forEach((input) => input.addEventListener("change", () => {
+    if (!state.currentRace) return;
+    ensureRaceModel(state.currentRace);
+    state.currentRace.telemetry[input.dataset.telemetry] = input.checked;
+    saveState(false);
+    render();
+  }));
   $$('[data-event-choice]').forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));
   $("[data-continue-season]")?.addEventListener("click", continueSeason);
   $("[data-reset-from-finale]")?.addEventListener("click", resetGame);
@@ -359,74 +415,132 @@ function startWeekend() {
   const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
   const practicePace = teamStrength({ stats: state.stats, drivers: state.drivers }) + (setupFit - 75) * .12 + randomBetween(-3, 3);
   const weather = race.climate === "多變" || race.climate === "微雨" ? (Math.random() > .5 ? "乾地，雲層增加" : "間中微雨") : race.climate;
-  state.currentRace = { stage: "qualifying", setup, practicePace, weather, lap: 0, phase: 0, position: 10, gap: randomBetween(1.2, 2.4), tyreLife: setup.tire === "soft" ? 82 : setup.tire === "hard" ? 96 : 90, tyreLabel: setup.tire === "soft" ? "軟胎" : setup.tire === "hard" ? "硬胎" : "中胎", pitStops: 0, reliability: state.stats.reliability, ers: 100, ersMode: "balanced", log: [
-    { time: "FP1", text: `工程師：${race.city}的基準圈速已完成，車輛平衡 ${Math.round(setupFit)}%。` },
-    { time: "FP2", text: `策略：${weather}，${setup.tire === "soft" ? "軟胎起步會提供攻擊窗口。" : "目前輪胎計劃能應付長距離。"}` },
-    { time: "BOX", text: `車手回報：${state.drivers[0].name}表示前軸感覺${setup.downforce >= 65 ? "穩定" : "靈活"}。` }
-  ] };
+  state.currentRace = {
+    stage: "qualifying", setup, practicePace, weather, qualifyingSession: 1, qualifyingBattery: 100, qualifyingTimes: [],
+    lap: 1, position: 10, gap: randomBetween(1.2, 2.4), battery: 100, lastHarvest: 0, lastDeploy: 0, lastLapTime: 0,
+    energyUsed: 0, energyHarvested: 0, tyreLife: setup.tire === "soft" ? 88 : setup.tire === "hard" ? 100 : 95,
+    tyreTemp: 91, tyreLabel: setup.tire === "soft" ? "軟胎" : setup.tire === "hard" ? "硬胎" : "中胎", pitStops: 0,
+    reliability: state.stats.reliability, lapHistory: [], telemetry: telemetryDefaults(), log: [
+      { time: "FP1", text: `工程師：${race.city}的基準圈速已完成，車輛平衡 ${Math.round(setupFit)}%。` },
+      { time: "FP2", text: `策略：${weather}，${setup.tire === "soft" ? "軟胎起步會提供攻擊窗口。" : "目前輪胎計劃能應付長距離。"}` },
+      { time: "BOX", text: `車手回報：${state.drivers[0].name}表示前軸感覺${setup.downforce >= 65 ? "穩定" : "靈活"}。` }
+    ]
+  };
   state.screen = "race";
   state.budget = Math.max(0, state.budget - 1.3);
   render();
-  showToast("週末已開始，練習數據正在上傳");
+  showToast("週末已開始，排位賽 Q1 等待你的電量指令");
 }
 
-function runQualifying() {
+function runQualifyingLap(mode) {
   const c = state.currentRace;
-  const skill = averageDriverSkill(state.team);
+  ensureRaceModel(c);
+  const race = currentTrack();
+  const session = c.qualifyingSession || 1;
+  const modeInfo = {
+    safe: { label: "保守", battery: 8, pace: -1.1, risk: 0.002 },
+    standard: { label: "標準", battery: 18, pace: .25, risk: 0.006 },
+    push: { label: "全力沖刺", battery: 36, pace: 2.15, risk: 0.014 }
+  }[mode] || { label: "標準", battery: 18, pace: .25, risk: 0.006 };
+  const base = teamStrength({ stats: state.stats, drivers: state.drivers });
   const setupFit = 100 - (Math.abs(c.setup.downforce - 68) * .45) - (Math.abs(c.setup.ride - 56) * .2);
-  const riskBonus = c.setup.risk === "aggressive" ? 2.5 : c.setup.risk === "safe" ? -1.2 : .5;
-  const pace = teamStrength({ stats: state.stats, drivers: state.drivers }) + (setupFit - 75) * .15 + riskBonus + randomBetween(-4, 4) + (skill - 85) * .05;
-  c.qualifyingPosition = clamp(Math.round(12 - ((pace - 76) * .45) + randomBetween(-1.5, 1.5)), 1, 20);
+  const weatherPenalty = c.weather.includes("微雨") ? -2.4 : c.weather.includes("雲層") ? -.4 : 0;
+  const pace = base + (setupFit - 75) * .15 + modeInfo.pace + weatherPenalty + randomBetween(-2.4, 2.4);
+  const lapTime = clamp(92.8 - (pace - 75) * .25 + randomBetween(-.18, .18), 86.4, 99.9);
+  c.qualifyingBattery = clamp(100 - modeInfo.battery, 0, 100);
+  c.qualifyingTimes.push({ session: `Q${session}`, mode: mode, modeLabel: modeInfo.label, lapTime, batteryEnd: Math.round(c.qualifyingBattery) });
+  c.log.push({ time: `Q${session}`, text: `${state.drivers[0].name} ${modeInfo.label}完成飛行圈，圈速 ${lapTime.toFixed(3)} 秒，剩餘排位電量 ${Math.round(c.qualifyingBattery)}%。` });
+  if (Math.random() < modeInfo.risk) c.log.push({ time: `Q${session}`, text: "工程師：這圈有輕微鎖輪，下一節可以選擇保守一點。" });
+  if (session < 3) {
+    c.qualifyingSession += 1;
+    c.qualifyingBattery = 100;
+    render();
+    showToast(`Q${session} 完成，${session === 1 ? "Q2" : "Q3"} 電池已重新充滿`);
+    return;
+  }
+  const pushCount = c.qualifyingTimes.filter((item) => item.mode === "push").length;
+  const best = Math.min(...c.qualifyingTimes.map((item) => item.lapTime));
+  const finalPace = base + (setupFit - 75) * .17 + pushCount * 1.1 + (best < 89 ? 2 : 0) + randomBetween(-2.5, 2.5);
+  c.qualifyingPosition = clamp(Math.round(12 - ((finalPace - 76) * .45) + randomBetween(-1.5, 1.5)), 1, 20);
   c.position = c.qualifyingPosition;
-  c.lap = 0;
-  c.phase = 0;
-  c.gap = Math.max(.25, randomBetween(.3, 1.8));
-  c.log.push({ time: "Q3", text: `排位完成：${state.drivers[0].name} 排在 P${c.qualifyingPosition}，單圈差距 ${c.gap.toFixed(3)} 秒。` });
+  c.lap = 1;
+  c.battery = 100;
+  c.lastHarvest = 0;
+  c.lastDeploy = 0;
+  c.lastLapTime = 0;
+  c.log.push({ time: "GRID", text: `排位完成：${state.drivers[0].name} 以 P${c.qualifyingPosition} 起步，最佳圈 ${best.toFixed(3)} 秒。` });
   c.stage = "race";
   render();
-  showToast(`排位完成：P${c.qualifyingPosition} · 正賽即將開始`);
+  showToast(`排位完成：P${c.qualifyingPosition} · 正賽每圈電量控制開始`);
 }
 
-function advanceRace(action) {
+function advanceRace() {
   const c = state.currentRace;
   const race = currentTrack();
-  const phase = c.phase;
-  const paceModifier = (action === "push" ? 1.25 : action === "save" ? .58 : action === "pit" ? .88 : 1) * (ersMode === "deploy" ? 1.05 : ersMode === "overtake" ? 1.1 : ersMode === "harvest" ? .96 : 1);
-  const riskModifier = action === "push" ? .028 : action === "pit" ? .006 : .012;
-  const driverForm = (state.drivers[0].skill + state.drivers[0].form) / 100;
+  ensureRaceModel(c);
+  const ersMode = $("#ers-mode")?.value || "balanced";
+  const paceMode = $("#lap-pace")?.value || "standard";
+  const pitMode = $("#lap-pit")?.value || "stay";
+  const driverMode = $("#lap-driver")?.value || "manage";
+  const ersInfo = {
+    harvest: { label: "回收", requested: 0, pace: -1.15, harvest: 12 },
+    balanced: { label: "平衡", requested: 4, pace: .15, harvest: 6 },
+    deploy: { label: "部署", requested: 11, pace: 1.05, harvest: 3.5 },
+    overtake: { label: "超車", requested: 18, pace: 2.1, harvest: 2 }
+  }[ersMode] || { label: "平衡", requested: 4, pace: .15, harvest: 6 };
+  const paceInfo = { conserve: { label: "保護輪胎", pace: -.7, wear: .72 }, standard: { label: "標準節奏", pace: 0, wear: 1 }, push: { label: "進攻節奏", pace: .65, wear: 1.42 } }[paceMode] || { label: "標準節奏", pace: 0, wear: 1 };
+  const driverInfo = { manage: { label: "管理差距", pace: 0, wear: 1 }, attack: { label: "尋找超車", pace: .42, wear: 1.12 }, defend: { label: "防守位置", pace: -.18, wear: 1.08 }, team: { label: "服從車隊策略", pace: .08, wear: .95 } }[driverMode] || { label: "管理差距", pace: 0, wear: 1 };
+  const batteryStart = c.battery;
+  const actualDeploy = Math.min(c.battery, ersInfo.requested);
+  const harvest = ersInfo.harvest + (paceMode === "conserve" ? 2.5 : 0) + state.stats.reliability / 50 + randomBetween(-1.2, 1.2);
+  c.battery = clamp(c.battery - actualDeploy + harvest, 0, 100);
+  c.lastHarvest = Math.max(0, harvest);
+  c.lastDeploy = actualDeploy;
+  c.energyUsed += actualDeploy;
+  c.energyHarvested += c.lastHarvest;
+  const driver = state.drivers[0];
+  const driverForm = (driver.skill + driver.form) / 100;
   const trackModifier = race.type.includes("街道") && c.setup.ride < 55 ? .97 : race.type.includes("高速") && c.setup.downforce > 75 ? .98 : 1;
-  const performance = ((state.stats.aero * .32 + state.stats.power * .28 + state.stats.reliability * .1 + state.stats.pit * .08 + state.drivers[0].skill * .22) / 100) * paceModifier * driverForm * trackModifier;
-  const movement = Math.round((performance - .76) * 14 + randomBetween(-1.7, 1.7));
-  c.position = clamp(c.position - movement, 1, 20);
-  if (action === "pit") {
+  const basePerformance = ((state.stats.aero * .32 + state.stats.power * .28 + state.stats.reliability * .1 + state.stats.pit * .08 + driver.skill * .22) / 100) * driverForm * trackModifier;
+  const traffic = c.gap < .8 && driverMode === "attack" ? .45 : 0;
+  const performance = basePerformance + (ersInfo.pace * .045) + (paceInfo.pace * .025) + (driverInfo.pace * .02) + traffic;
+  const movement = Math.round((performance - .76) * 4 + randomBetween(-.9, .9));
+  const safetyCar = Math.random() < .025;
+  if (safetyCar) c.log.push({ time: `L${c.lap}`, text: "賽道消息：安全車出動，所有車手差距被壓縮。" });
+  c.position = safetyCar ? clamp(c.position + randomInt(-1, 1), 1, 20) : clamp(c.position - movement, 1, 20);
+  const pitLoss = pitMode === "pit" ? Math.max(1, Math.round(2.5 - state.stats.pit / 85)) : 0;
+  if (pitMode === "pit") {
     c.pitStops += 1;
-    c.position = clamp(c.position + Math.max(1, Math.round(2.2 - state.stats.pit / 60)), 1, 20);
-    c.tyreLife = 98;
-    c.tyreLabel = c.tyreLabel === "軟胎" ? "中胎" : "硬胎";
-    c.log.push({ time: `L${Math.max(1, c.lap)}`, text: `進站完成，耗時 ${(2.2 - state.stats.pit / 100 + randomBetween(.05, .32)).toFixed(2)} 秒，換上${c.tyreLabel}。` });
+    c.position = clamp(c.position + pitLoss, 1, 20);
+    c.tyreLife = 100;
+    c.tyreTemp = 88;
+    c.tyreLabel = c.tyreLabel === "軟胎" ? "中胎" : c.tyreLabel === "中胎" ? "硬胎" : "中胎";
   } else {
-    const wear = action === "push" ? randomBetween(13, 20) : action === "save" ? randomBetween(5, 9) : randomBetween(8, 14);
+    const wear = (1.22 * paceInfo.wear * driverInfo.wear) + (ersMode === "overtake" ? .45 : ersMode === "deploy" ? .2 : 0) + randomBetween(-.18, .22);
     c.tyreLife = clamp(c.tyreLife - wear, 0, 100);
-    c.log.push({ time: `L${Math.max(1, c.lap)}`, text: action === "push" ? `車手進攻成功，爭取到賽道位置，輪胎磨損 +${Math.round(wear)}%。` : action === "save" ? `車手保護輪胎，等待比賽後段的機會。` : `車手保持節奏，與前車差距變為 ${Math.max(.2, c.gap + randomBetween(-.4, .5)).toFixed(1)} 秒。` });
+    c.tyreTemp = clamp(c.tyreTemp + (paceMode === "push" ? 3.2 : 1.2) + (ersMode === "harvest" ? -2.2 : 0) + randomBetween(-1.4, 1.4), 72, 118);
   }
-  c.gap = clamp(c.gap + randomBetween(-.4, .42) + (action === "push" ? -.25 : action === "save" ? .18 : 0), .2, 6.5);
-  c.reliability = clamp(c.reliability - (action === "push" ? randomBetween(2, 4.5) : randomBetween(.2, 1.5)), 0, 100);
-  const failureChance = Math.max(.004, (100 - c.reliability) / 1800 + riskModifier + (c.tyreLife < 18 ? .018 : 0));
+  c.gap = clamp(c.gap + randomBetween(-.22, .24) - (ersMode === "overtake" ? .22 : ersMode === "deploy" ? .09 : 0) + (driverMode === "defend" ? .12 : 0), .2, 8);
+  c.reliability = clamp(c.reliability - randomBetween(.04, .22) - (ersMode === "overtake" ? .2 : 0) - (paceMode === "push" ? .14 : 0), 0, 100);
+  const baseLapTime = 91.6 - (performance - .75) * 18 - (ersInfo.pace * .6) - (paceInfo.pace * .35) - (driverInfo.pace * .22) + (pitMode === "pit" ? 8.8 : 0) + randomBetween(-.35, .35);
+  c.lastLapTime = clamp(baseLapTime, 84, 110);
+  c.lapHistory.push({ lap: c.lap, ersMode, modeLabel: ersInfo.label, paceMode, pitMode, driverMode, batteryStart: Math.round(batteryStart), batteryEnd: Math.round(c.battery), harvested: Math.round(c.lastHarvest * 10) / 10, deployed: Math.round(actualDeploy * 10) / 10, lapTime: c.lastLapTime, position: c.position, tyreLife: Math.round(c.tyreLife) });
+  c.log.push({ time: `L${c.lap}`, text: `${ersInfo.label} · ${paceInfo.label} · ${driverInfo.label}${pitMode === "pit" ? " · 進站完成" : ""}，圈速 ${c.lastLapTime.toFixed(3)} 秒，電量 ${Math.round(batteryStart)}% → ${Math.round(c.battery)}%。` });
+  const failureChance = .0012 + (100 - c.reliability) / 5200 + (c.tyreTemp > 110 ? .006 : 0) + (c.tyreLife < 5 ? .004 : 0) + (ersMode === "overtake" ? .0012 : 0);
   if (Math.random() < failureChance) {
     c.position = 21;
-    c.log.push({ time: `L${Math.max(1, c.lap)}`, text: "工程師：紅旗警報，車輛失去動力，這場比賽無法繼續。" });
+    c.log.push({ time: `L${c.lap}`, text: "工程師：紅旗警報，車輛失去動力，這場比賽無法繼續。" });
     c.stage = "postRace";
     finishRace(true);
     return;
   }
-  c.phase += 1;
-  c.lap = phase === 0 ? Math.round(race.laps * .2) : phase === 1 ? Math.round(race.laps * .5) : phase === 2 ? Math.round(race.laps * .8) : race.laps;
-  if (c.phase >= 4) {
+  if (c.lap >= race.laps) {
     c.stage = "postRace";
     finishRace(false);
   } else {
+    c.lap += 1;
     render();
-    showToast(`指令已執行：${action === "push" ? "進攻" : action === "pit" ? "進站" : action === "save" ? "保護輪胎" : "標準節奏"} · ERS ${ersMode}`);
+    showToast(`第 ${c.lap - 1} 圈完成 · ${ersInfo.label} · 電量 ${Math.round(c.battery)}%`);
   }
 }
 
