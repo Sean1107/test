@@ -260,3 +260,4 @@ td strong { color: var(--text); }
   .metric-value { font-size: 21px; }
   .panel { padding: 15px; }
 }
+\n/* Accessibility and touch targets */\nbutton, select, input[type="range"] { min-height: 44px; }\nbutton:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }\n.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }\n
