@@ -748,7 +748,7 @@ function closeMobileMenu() { $("#sidebar")?.classList.remove("open"); }
 function bindGlobalEvents() {
   $("#save-game").addEventListener("click", () => saveState(true));
   $("#reset-game").addEventListener("click", resetGame);
-  $ ("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));\n  $("#export-save")?.addEventListener("click", exportSave);\n  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
+  $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));\n  $("#export-save")?.addEventListener("click", exportSave);\n  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
   $$(".nav-item").forEach((item) => item.addEventListener("click", () => { state.screen = item.dataset.screen; closeMobileMenu(); render(); }));
 }
 
