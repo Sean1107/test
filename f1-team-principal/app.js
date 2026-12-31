@@ -293,8 +293,8 @@ function renderLiveRace(race) {
   const progress = clamp((c.phase / 4) * 100, 0, 100);
   const choices = c.phase === 0 ? [["push", "爭取起步位置", "冒險搶攻，可能在第一圈贏得數個位置"], ["standard", "保持標準節奏", "保護輪胎並觀察前車動態"], ["save", "保護輪胎", "讓對手先消耗，為後段留資源"]] : c.phase === 1 ? [["push", "進攻超車", "使用高引擎模式追擊前車"], ["standard", "維持節奏", "在 DRS 距離內等待機會"], ["pit", "提早進站", "切換到乾淨賽道，承受較長的後段"]] : c.phase === 2 ? [["push", "延長進攻", "如果輪胎仍然健康，可以再壓一段"], ["standard", "準備正常進站", "平衡位置與輪胎壽命"], ["pit", "現在進站", "執行計劃中的進站，考驗 pit crew"]] : [["push", "最後衝刺", "把所有性能放到最後幾圈"], ["standard", "穩住結果", "避免不必要的失誤"], ["save", "安全帶回終點", "降低 DNF 風險，確保積分"]];
   return `${pageHeading("RACE CONTROL", `${race.name} · 比賽進行中`, `${race.city} · ${phaseLabels[c.phase]} · 你的指令會影響結果`, `<span class="pill">LAP ${c.lap} / ${race.laps}</span>`)}
-    <div class="card panel" style="margin-bottom:16px"><div class="panel-heading"><div><h2>車隊頻道</h2><p>${c.weather} · ${c.tireLabel} · ${c.pitStops} 次進站</p></div><span class="status-chip ${c.position <= 10 ? "good" : ""}">P${c.position > 20 ? "DNF" : c.position}</span></div><div class="progress-track" style="height:10px"><div class="progress-fill" style="width:${progress}%"></div></div><div class="race-facts"><div class="race-fact">目前位置<strong>${c.position > 20 ? "DNF" : `P${c.position}`}</strong></div><div class="race-fact">與前車差距<strong>${c.gap.toFixed(1)}s</strong></div><div class="race-fact">輪胎狀態<strong>${Math.round(c.tyreLife)}%</strong></div><div class="race-fact">可靠性<strong>${Math.round(c.reliability)}%</strong></div></div></div>
-    <div class="grid grid-2"><div class="card panel"><div class="panel-heading"><div><h2>下一個指令</h2><p>選擇後會推進一段比賽</p></div></div><div class="event-choices">${choices.map(([value, title, desc]) => `<button class="event-choice race-choice" data-race-action="${value}"><strong>${title}</strong><small>${desc}</small></button>`).join("")}</div><div class="alert" style="margin-top:15px"><strong>策略部門</strong><span>${c.phase === 2 && c.tyreLife < 45 ? "輪胎已接近臨界點，進站會比繼續留在賽道安全。" : c.position <= 5 ? "你現在在爭冠區域，任何決定都會放大收益與代價。" : "保持冷靜，先看清楚前車和輪胎差距。"}</span></div></div><div class="card panel"><div class="panel-heading"><div><h2>比賽紀錄</h2><p>即時工程通訊</p></div></div><div class="log-box">${c.log.slice().reverse().map(logLine).join("")}</div></div></div>`;
+    <div class="card panel" style="margin-bottom:16px"><div class="panel-heading"><div><h2>車隊頻道</h2><p>${c.weather} · ${c.tireLabel} · ${c.pitStops} 次進站</p></div><span class="status-chip ${c.position <= 10 ? "good" : ""}">P${c.position > 20 ? "DNF" : c.position}</span></div><div class="progress-track" style="height:10px"><div class="progress-fill" style="width:${progress}%"></div></div><div class="race-facts"><div class="race-fact">目前位置<strong>${c.position > 20 ? "DNF" : `P${c.position}`}</strong></div><div class="race-fact">與前車差距<strong>${c.gap.toFixed(1)}s</strong></div><div class="race-fact">輪胎狀態<strong>${Math.round(c.tyreLife)}%</strong></div><div class="race-fact">可靠性<strong>${Math.round(c.reliability)}%</strong></div><div class="race-fact">ERS 電量<strong>${Math.round(c.ers ?? 100)}%</strong></div></div></div>
+    <div class="grid grid-2"><div class="card panel"><div class="panel-heading"><div><h2>下一個指令</h2><p>選擇後會推進一段比賽</p></div></div><div class="form-row"><label for="ers-mode">ERS 模式</label><select id="ers-mode"><option value="harvest">回收 · +12%</option><option value="balanced" selected>平衡 · 維持</option><option value="deploy">部署 · -18%</option><option value="overtake">超車 · -30%</option></select></div><div class="event-choices">${choices.map(([value, title, desc]) => `<button class="event-choice race-choice" data-race-action="${value}"><strong>${title}</strong><small>${desc}</small></button>`).join("")}</div><div class="alert" style="margin-top:15px"><strong>策略部門</strong><span>${c.phase === 2 && c.tyreLife < 45 ? "輪胎已接近臨界點，進站會比繼續留在賽道安全。" : c.position <= 5 ? "你現在在爭冠區域，任何決定都會放大收益與代價。" : "保持冷靜，先看清楚前車和輪胎差距。"}</span></div></div><div class="card panel"><div class="panel-heading"><div><h2>比賽紀錄</h2><p>即時工程通訊</p></div></div><div class="log-box">${c.log.slice().reverse().map(logLine).join("")}</div></div></div>`;
 }
 
 function renderPostRace(race) {
@@ -359,7 +359,7 @@ function startWeekend() {
   const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
   const practicePace = teamStrength({ stats: state.stats, drivers: state.drivers }) + (setupFit - 75) * .12 + randomBetween(-3, 3);
   const weather = race.climate === "多變" || race.climate === "微雨" ? (Math.random() > .5 ? "乾地，雲層增加" : "間中微雨") : race.climate;
-  state.currentRace = { stage: "qualifying", setup, practicePace, weather, lap: 0, phase: 0, position: 10, gap: randomBetween(1.2, 2.4), tyreLife: setup.tire === "soft" ? 82 : setup.tire === "hard" ? 96 : 90, tyreLabel: setup.tire === "soft" ? "軟胎" : setup.tire === "hard" ? "硬胎" : "中胎", pitStops: 0, reliability: state.stats.reliability, log: [
+  state.currentRace = { stage: "qualifying", setup, practicePace, weather, lap: 0, phase: 0, position: 10, gap: randomBetween(1.2, 2.4), tyreLife: setup.tire === "soft" ? 82 : setup.tire === "hard" ? 96 : 90, tyreLabel: setup.tire === "soft" ? "軟胎" : setup.tire === "hard" ? "硬胎" : "中胎", pitStops: 0, reliability: state.stats.reliability, ers: 100, ersMode: "balanced", log: [
     { time: "FP1", text: `工程師：${race.city}的基準圈速已完成，車輛平衡 ${Math.round(setupFit)}%。` },
     { time: "FP2", text: `策略：${weather}，${setup.tire === "soft" ? "軟胎起步會提供攻擊窗口。" : "目前輪胎計劃能應付長距離。"}` },
     { time: "BOX", text: `車手回報：${state.drivers[0].name}表示前軸感覺${setup.downforce >= 65 ? "穩定" : "靈活"}。` }
@@ -391,7 +391,7 @@ function advanceRace(action) {
   const c = state.currentRace;
   const race = currentTrack();
   const phase = c.phase;
-  const paceModifier = action === "push" ? 1.25 : action === "save" ? .58 : action === "pit" ? .88 : 1;
+  const paceModifier = (action === "push" ? 1.25 : action === "save" ? .58 : action === "pit" ? .88 : 1) * (ersMode === "deploy" ? 1.05 : ersMode === "overtake" ? 1.1 : ersMode === "harvest" ? .96 : 1);
   const riskModifier = action === "push" ? .028 : action === "pit" ? .006 : .012;
   const driverForm = (state.drivers[0].skill + state.drivers[0].form) / 100;
   const trackModifier = race.type.includes("街道") && c.setup.ride < 55 ? .97 : race.type.includes("高速") && c.setup.downforce > 75 ? .98 : 1;
@@ -426,7 +426,7 @@ function advanceRace(action) {
     finishRace(false);
   } else {
     render();
-    showToast(`指令已執行：${action === "push" ? "進攻" : action === "pit" ? "進站" : action === "save" ? "保護輪胎" : "標準節奏"}`);
+    showToast(`指令已執行：${action === "push" ? "進攻" : action === "pit" ? "進站" : action === "save" ? "保護輪胎" : "標準節奏"} · ERS ${ersMode}`);
   }
 }
 
