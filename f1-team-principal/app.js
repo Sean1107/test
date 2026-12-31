@@ -409,6 +409,14 @@ function logLine(line) {
   return `<div class="log-line"><span class="log-time">${line.time}</span><span>${line.text}</span></div>`;
 }
 
+function trainDriver() {
+  if (state.budget < 2) return showToast("預算不足，無法安排車手訓練");
+  state.budget -= 2;
+  state.drivers[0].morale = clamp(state.drivers[0].morale + 4, 20, 100);
+  state.drivers[0].form = clamp(state.drivers[0].form + 1, -8, 8);
+  state.notifications.push(`車手訓練完成：${state.drivers[0].name} 士氣提升，下一站狀態更穩定。`);
+  saveState(false); render(); showToast("車手訓練已完成");
+}
 function renderHistory() {
   const rows = state.raceResults.slice().reverse().map((r) => `<div class="card panel" style="margin-bottom:12px"><div class="panel-heading"><div><h2>第 ${r.round} 站 · ${r.race.name}</h2><p>${r.race.city} · ${r.race.type}</p></div><span class="status-chip good">${r.position > 20 ? "DNF" : "P" + r.position}</span></div><div class="race-facts"><div class="race-fact">車手積分<strong>+${r.points}</strong></div><div class="race-fact">車隊積分<strong>+${r.teamPoints}</strong></div><div class="race-fact">天氣<strong>${r.weather || r.race.climate}</strong></div><div class="race-fact">進站<strong>${r.pitStops ?? "—"}</strong></div></div><div class="action-row"><button class="action-button primary" data-go-screen="race">重新開啟戰報流程 →</button></div></div>`).join("");
   return pageHeading("RACE ARCHIVE","賽事檔案","所有資料來自已完成賽事與現有存檔") + (rows || '<div class="alert">完成第一站後，這裡會顯示賽事檔案。</div>');
@@ -424,7 +432,7 @@ function renderHeadquarters() {
   return pageHeading("TEAM HQ", `${state.team.name} 車隊總部`, "一頁掌握整個賽季的營運、預算和下一站準備") +
     `<div class="grid grid-4">${metricCard("可用預算", formatMoney(state.budget), "研發與賽事收入", "£", "#ffcf67")}${metricCard("研發點", state.devPoints, "可投資升級", "⌁", "#4ca5ff")}${metricCard("士氣", Math.round(state.morale) + "%", "車隊氣氛", "♥", "#67d59a")}${metricCard("可靠性", Math.round(state.stats.reliability), "故障風險指標", "◇", "#5ce1e6")}</div>
     <div class="grid grid-2" style="margin-top:16px"><div class="card panel"><div class="panel-heading"><div><h2>賽季進度</h2><p>第 ${state.round + 1} / ${calendar.length} 站</p></div><span class="pill">${points} 車隊積分</span></div><div class="progress-track"><div class="progress-fill" style="width:${(state.round/calendar.length)*100}%"></div></div><div class="race-facts" style="margin-top:18px"><div class="race-fact">車手積分<strong>${state.standings.drivers[state.drivers[0].name]?.points || 0}</strong></div><div class="race-fact">已完成<strong>${state.raceResults.length} 站</strong></div><div class="race-fact">升級<strong>${state.upgradeCount}</strong></div></div></div>
-    <div class="card panel"><div class="panel-heading"><div><h2>下一站預報</h2><p>${next.name} · ${next.city}</p></div><span class="status-chip good">${next.climate}</span></div><p>${next.type} · ${next.laps} 圈 · ${next.sprint ? "Sprint 週末" : "標準週末"}</p><div class="action-row"><button class="action-button primary" data-go-screen="race">開始下一站 →</button><button class="action-button" data-go-screen="calendar">查看賽曆</button></div></div></div>
+    <div class="card panel"><div class="panel-heading"><div><h2>下一站預報</h2><p>${next.name} · ${next.city}</p></div><span class="status-chip good">${next.climate}</span></div><p>${next.type} · ${next.laps} 圈 · ${next.sprint ? "Sprint 週末" : "標準週末"}</p><div class="action-row"><button class="action-button primary" data-go-screen="race">開始下一站 →</button><button class="action-button" data-train-driver>安排車手訓練 (£2M)</button><button class="action-button" data-go-screen="calendar">查看賽曆</button></div></div></div>
     <div class="card panel" style="margin-top:16px"><div class="panel-heading"><div><h2>最近賽果</h2><p>車隊戰績摘要</p></div></div>${last ? `<div class="result-card"><div><div class="result-position">${last.position > 20 ? "DNF" : "P" + last.position}</div><div class="result-headline">${last.race.name}</div><div class="result-sub">${last.weather} · ${last.points} 分</div></div></div>` : '<div class="alert">尚未完成賽事，準備迎接第一站。</div>'}</div>`;
 }
 function renderCalendar() {
@@ -496,7 +504,7 @@ function bindScreenEvents() {
   }));
   $("[data-event-choice]").forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));\n  $("[data-skip-race]")?.addEventListener("click", skipRace);
   $("[data-continue-season]")?.addEventListener("click", continueSeason);
-  $("[data-reset-from-finale]")?.addEventListener("click", resetGame);\n  $("[data-copy-report]")?.addEventListener("click", copyRaceReport);\n  $("[data-download-report]")?.addEventListener("click", downloadRaceReportImage);
+  $("[data-reset-from-finale]")?.addEventListener("click", resetGame);\n  $("[data-copy-report]")?.addEventListener("click", copyRaceReport);\n  $("[data-train-driver]")?.addEventListener("click", trainDriver);\n  $("[data-download-report]")?.addEventListener("click", downloadRaceReportImage);
   ["downforce", "balance", "ride"].forEach((key) => { const input = $(`#setup-${key}`); input?.addEventListener("input", () => { $(`#setup-${key}-value`).textContent = input.value; }); });
 }
 
