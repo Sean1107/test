@@ -346,12 +346,24 @@ function renderLiveRace(race) {
     </div><div class="card panel"><div class="panel-heading"><div><h2>顯示遙測項目</h2><p>你可以自行選擇要在上方顯示的資料</p></div></div><div class="telemetry-toggle-list">${[["battery", "電池百分比"], ["harvest", "本圈回收量"], ["deploy", "本圈部署量"], ["lapTime", "上一圈圈速"], ["gap", "前車差距"], ["tyre", "輪胎壽命與溫度"], ["reliability", "車況可靠性"], ["radio", "工程師訊息"]].map(([key, label]) => `<label class="telemetry-toggle"><input type="checkbox" data-telemetry="${key}" ${telemetry[key] ? "checked" : ""}><span>${label}</span></label>`).join("")}</div><div class="panel-heading" style="margin-top:18px"><div><h2>工程通訊</h2><p>最新圈段紀錄</p></div></div>${telemetry.radio ? `<div class="log-box">${c.log.slice().reverse().slice(0, 8).map(logLine).join("")}</div>` : `<div class="alert">工程師訊息已隱藏。你仍然可以繼續執行每一圈。</div>`}</div></div>`;
 }
 
+function buildRaceReport() {
+  const c = state.currentRace;
+  const result = state.raceResults[state.raceResults.length - 1];
+  const teamPoints = state.standings.teams[state.teamId] || 0;
+  const bestLap = c.lastLapTime ? c.lastLapTime.toFixed(3) + "s" : "未記錄";
+  const events = (c.log || []).filter((x) => /安全車|天氣|進站|ERS|輪胎/.test(x.text)).slice(-8).map((x) => `- ${x.time} ${x.text}`).join("\n");
+  return `GRID BOSS 賽事戰報\n${result.race.name} · ${result.race.city}\n我的車：${result.driverName} P${result.position > 20 ? "DNF" : result.position}，本場 +${result.points} 分\n車隊本場：+${result.teamPoints} 分，賽季累計：${teamPoints} 分\n最快/最近圈速：${bestLap}\n進站：${c.pitStops || 0} 次 · ERS 消耗：${Math.round(c.energyUsed || 0)}% · 回收：${Math.round(c.energyHarvested || 0)}%\n天氣：${result.weather}\n關鍵紀錄:\n${events || "- 暫無特殊事件"}`;
+}
+function copyRaceReport() {
+  const text = buildRaceReport();
+  navigator.clipboard?.writeText(text).then(() => showToast("戰報已複製")).catch(() => showToast("請手動選取戰報文字"));
+}
 function renderPostRace(race) {
   const c = state.currentRace;
   const result = state.raceResults[state.raceResults.length - 1];
   const nextText = state.round + 1 >= calendar.length ? "查看賽季總結" : "返回賽季總覽";
   return `${pageHeading("RACE CONTROL", `${race.name} · 比賽結束`, `${race.city} · 車隊頻道已關閉，現在檢討結果`, `<span class="status-chip good">CHEQUERED FLAG</span>`)}
-    <div class="card result-card"><div><div class="result-position">${result.position > 20 ? "DNF" : result.position}<small>${result.position <= 20 ? ordinal(result.position) : ""}</small></div><div class="result-headline">${result.position <= 3 ? "頒獎台完成，整個車隊都值得掌聲。" : result.position <= 10 ? "帶回寶貴積分。" : result.position > 20 ? "這站未能完成，下一站重新來過。" : "速度還在，結果可以更好。"}</div><div class="result-sub">${result.driverName} · ${race.name} · ${result.weather}</div></div><div class="result-points"><strong>+${result.points}</strong><span>車手積分 · 車隊 +${result.teamPoints}</span></div></div>
+    <div class="card result-card"><div><div class="result-position">${result.position > 20 ? "DNF" : result.position}<small>${result.position <= 20 ? ordinal(result.position) : ""}</small></div><div class="result-headline">${result.position <= 3 ? "頒獎台完成，整個車隊都值得掌聲。" : result.position <= 10 ? "帶回寶貴積分。" : result.position > 20 ? "這站未能完成，下一站重新來過。" : "速度還在，結果可以更好。"}</div><div class="result-sub">${result.driverName} · ${race.name} · ${result.weather}</div></div><div class="result-points"><strong>+${result.points}</strong><span>車手積分 · 車隊 +${result.teamPoints}</span></div><button class="action-button primary" data-copy-report>複製完整戰報</button></div>
     <div class="grid grid-2" style="margin-top:16px"><div class="card panel"><div class="panel-heading"><div><h2>工程總結</h2><p>本週末的關鍵紀錄</p></div></div><div class="log-box">${c.log.slice().reverse().map(logLine).join("")}</div><div class="race-facts" style="margin-top:16px"><div class="race-fact">完成圈數<strong>${c.lapHistory?.length || 0} 圈</strong></div><div class="race-fact">進站<strong>${c.pitStops} 次</strong></div><div class="race-fact">ERS 回收<strong>+${Math.round(c.energyHarvested || 0)}%</strong></div><div class="race-fact">ERS 部署<strong>-${Math.round(c.energyUsed || 0)}%</strong></div><div class="race-fact">消耗預算<strong>${formatMoney(result.cost)}</strong></div><div class="race-fact">贊助收入<strong>+${formatMoney(result.revenue)}</strong></div></div></div>${state.pendingEvent ? renderEventCard() : `<div class="card panel"><div class="panel-heading"><div><h2>下一步</h2><p>研發部門已準備好迎接下一站</p></div></div><div class="alert"><strong>賽季進度</strong><span>你可以先到車輛研發分配資源，再返回總覽查看車隊排名。</span></div><div class="action-row"><button class="action-button primary" data-continue-season>${nextText} →</button><button class="action-button" data-go-screen="development">查看研發</button></div></div>`}</div>`;
 }
 
@@ -433,7 +445,7 @@ function bindScreenEvents() {
   }));
   $("[data-event-choice]").forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));\n  $("[data-skip-race]")?.addEventListener("click", skipRace);
   $("[data-continue-season]")?.addEventListener("click", continueSeason);
-  $("[data-reset-from-finale]")?.addEventListener("click", resetGame);
+  $("[data-reset-from-finale]")?.addEventListener("click", resetGame);\n  $("[data-copy-report]")?.addEventListener("click", copyRaceReport);
   ["downforce", "balance", "ride"].forEach((key) => { const input = $(`#setup-${key}`); input?.addEventListener("input", () => { $(`#setup-${key}-value`).textContent = input.value; }); });
 }
 
