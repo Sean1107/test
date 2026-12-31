@@ -214,7 +214,7 @@ function render() {
   $("#principal-avatar").textContent = state.principal.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
   $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.screen === state.screen));
   const content = $("#screen-content");
-  const renderers = { overview: renderOverview, development: renderDevelopment, race: renderRace, standings: renderStandings, boardroom: renderBoardroom, calendar: renderCalendar, headquarters: renderHeadquarters, tutorial: renderTutorial };
+  const renderers = { overview: renderOverview, development: renderDevelopment, race: renderRace, standings: renderStandings, boardroom: renderBoardroom, calendar: renderCalendar, headquarters: renderHeadquarters, tutorial: renderTutorial, history: renderHistory };
   content.innerHTML = (renderers[state.screen] || renderOverview)();
   bindScreenEvents();
 }
@@ -409,6 +409,10 @@ function logLine(line) {
   return `<div class="log-line"><span class="log-time">${line.time}</span><span>${line.text}</span></div>`;
 }
 
+function renderHistory() {
+  const rows = state.raceResults.slice().reverse().map((r) => `<div class="card panel" style="margin-bottom:12px"><div class="panel-heading"><div><h2>第 ${r.round} 站 · ${r.race.name}</h2><p>${r.race.city} · ${r.race.type}</p></div><span class="status-chip good">${r.position > 20 ? "DNF" : "P" + r.position}</span></div><div class="race-facts"><div class="race-fact">車手積分<strong>+${r.points}</strong></div><div class="race-fact">車隊積分<strong>+${r.teamPoints}</strong></div><div class="race-fact">天氣<strong>${r.weather || r.race.climate}</strong></div><div class="race-fact">進站<strong>${r.pitStops ?? "—"}</strong></div></div><div class="action-row"><button class="action-button primary" data-go-screen="race">重新開啟戰報流程 →</button></div></div>`).join("");
+  return pageHeading("RACE ARCHIVE","賽事檔案","所有資料來自已完成賽事與現有存檔") + (rows || '<div class="alert">完成第一站後，這裡會顯示賽事檔案。</div>');
+}
 function renderTutorial() {
   const tips = [["ERS 電量","回收增加電池但會犧牲圈速，部署消耗電量換取位置，超車模式效果最大。"],["輪胎節奏","保護輪胎延長壽命，進攻節奏更快但磨損和故障風險更高。"],["進站策略","進站會重置輪胎狀態並損失位置，安全車或輪胎接近臨界時更值得執行。"],["天氣預報","賽前、排位和正賽預報可信度不同，微雨會降低圈速並改變胎耗。"],["安全車","安全車會壓縮車距，適合在低成本時進站或部署策略，但比賽節奏會改變。"]];
   return pageHeading("RACE SCHOOL","新手策略提示","熟手可以略過，所有提示都不會改變存檔") + `<div class="grid grid-2">${tips.map(([title,body]) => `<div class="card panel"><h2>${title}</h2><p>${body}</p></div>`).join("")}</div><div class="action-row"><button class="action-button primary" data-go-screen="headquarters">返回車隊總部</button></div>`;
