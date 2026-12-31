@@ -184,6 +184,11 @@ td strong { color: var(--text); }
 .event-choice { text-align: left; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.13); color: var(--text); padding: 11px 12px; font-size: 12px; }
 .event-choice:hover { border-color: rgba(255,207,103,.55); background: rgba(255,207,103,.07); }
 .event-choice small { display: block; color: var(--muted); margin-top: 4px; }
+.telemetry-toggle-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.telemetry-toggle { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.025); color: var(--muted); font-size: 11px; cursor: pointer; }
+.telemetry-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+.telemetry-toggle input { accent-color: var(--cyan); }
+.qualifying-choices .event-choice { min-height: 67px; }
 .upgrade-card { padding: 18px; display: flex; flex-direction: column; min-height: 202px; }
 .upgrade-top { display: flex; justify-content: space-between; gap: 8px; }
 .upgrade-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; background: rgba(76,165,255,.12); color: var(--blue); font-size: 18px; }
@@ -242,6 +247,7 @@ td strong { color: var(--text); }
   .slider-row { grid-template-columns: 100px 1fr 31px; gap: 8px; }
   .result-card { align-items: flex-start; flex-wrap: wrap; }
   .result-points { text-align: left; }
+  .telemetry-toggle-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 440px) {
   .setup-panel { padding: 18px; }
