@@ -307,7 +307,7 @@ function renderStrategyPlanner(race) { const plans=[["conservative","保守一�
         <div class="race-facts" style="margin-top:20px"><div class="race-fact">圈數<strong>${race.laps}</strong></div><div class="race-fact">預計進站<strong>${race.type.includes("街道") ? "1–2 次" : "1 次"}</strong></div><div class="race-fact">天氣<strong>${race.climate}</strong></div></div>
         <div class="alert" style="margin-top:20px"><strong>三段天氣預報</strong><span>賽前 ${race.climate} · 排位 ${race.climate === "多變" ? "雲層增加" : race.climate} · 正賽 ${race.climate === "微雨" || race.climate === "多變" ? "間中微雨" : race.climate}</span></div><div class="alert" style="margin-top:20px"><strong>策略建議</strong><span>${race.climate === "多變" || race.climate === "微雨" ? "天氣可能改變，保留一套備用輪胎，安全車出現時要快速反應。" : "賽道狀況穩定，可以把資源放在節奏與輪胎壽命。"}</span></div>
       </div>
-    </div>`;
+    </div>${renderStrategyPlanner(race)}`;
 }
 
 function renderQualifying(race) {
