@@ -170,6 +170,24 @@ function loadState() {
   } catch (error) { console.warn("Unable to load save", error); state = null; }
 }
 
+function exportSave() {
+  if (!state) return showToast("目前沒有可匯出的賽季");
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const link = document.createElement("a"); link.download = "grid-boss-save.json"; link.href = URL.createObjectURL(blob); link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000); showToast("存檔已匯出");
+}
+function importSaveFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const incoming = JSON.parse(reader.result);
+      if (!incoming || typeof incoming !== "object" || !incoming.teamId || !Array.isArray(incoming.drivers) || !incoming.standings) throw new Error("invalid");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming)); state = incoming; render(); showToast("存檔已匯入");
+    } catch (error) { showToast("存檔格式無效，原有進度沒有改變"); }
+  };
+  reader.readAsText(file);
+}
 function saveState(showMessage = true) {
   if (!state) return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -730,7 +748,7 @@ function closeMobileMenu() { $("#sidebar")?.classList.remove("open"); }
 function bindGlobalEvents() {
   $("#save-game").addEventListener("click", () => saveState(true));
   $("#reset-game").addEventListener("click", resetGame);
-  $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+  $ ("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));\n  $("#export-save")?.addEventListener("click", exportSave);\n  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
   $$(".nav-item").forEach((item) => item.addEventListener("click", () => { state.screen = item.dataset.screen; closeMobileMenu(); render(); }));
 }
 
