@@ -196,7 +196,7 @@ function render() {
   $("#principal-avatar").textContent = state.principal.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
   $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.screen === state.screen));
   const content = $("#screen-content");
-  const renderers = { overview: renderOverview, development: renderDevelopment, race: renderRace, standings: renderStandings, boardroom: renderBoardroom, calendar: renderCalendar };
+  const renderers = { overview: renderOverview, development: renderDevelopment, race: renderRace, standings: renderStandings, boardroom: renderBoardroom, calendar: renderCalendar, headquarters: renderHeadquarters };
   content.innerHTML = (renderers[state.screen] || renderOverview)();
   bindScreenEvents();
 }
@@ -391,6 +391,16 @@ function logLine(line) {
   return `<div class="log-line"><span class="log-time">${line.time}</span><span>${line.text}</span></div>`;
 }
 
+function renderHeadquarters() {
+  const next = currentTrack();
+  const points = state.standings.teams[state.teamId] || 0;
+  const last = state.raceResults[state.raceResults.length - 1];
+  return pageHeading("TEAM HQ", `${state.team.name} 車隊總部`, "一頁掌握整個賽季的營運、預算和下一站準備") +
+    `<div class="grid grid-4">${metricCard("可用預算", formatMoney(state.budget), "研發與賽事收入", "£", "#ffcf67")}${metricCard("研發點", state.devPoints, "可投資升級", "⌁", "#4ca5ff")}${metricCard("士氣", Math.round(state.morale) + "%", "車隊氣氛", "♥", "#67d59a")}${metricCard("可靠性", Math.round(state.stats.reliability), "故障風險指標", "◇", "#5ce1e6")}</div>
+    <div class="grid grid-2" style="margin-top:16px"><div class="card panel"><div class="panel-heading"><div><h2>賽季進度</h2><p>第 ${state.round + 1} / ${calendar.length} 站</p></div><span class="pill">${points} 車隊積分</span></div><div class="progress-track"><div class="progress-fill" style="width:${(state.round/calendar.length)*100}%"></div></div><div class="race-facts" style="margin-top:18px"><div class="race-fact">車手積分<strong>${state.standings.drivers[state.drivers[0].name]?.points || 0}</strong></div><div class="race-fact">已完成<strong>${state.raceResults.length} 站</strong></div><div class="race-fact">升級<strong>${state.upgradeCount}</strong></div></div></div>
+    <div class="card panel"><div class="panel-heading"><div><h2>下一站預報</h2><p>${next.name} · ${next.city}</p></div><span class="status-chip good">${next.climate}</span></div><p>${next.type} · ${next.laps} 圈 · ${next.sprint ? "Sprint 週末" : "標準週末"}</p><div class="action-row"><button class="action-button primary" data-go-screen="race">開始下一站 →</button><button class="action-button" data-go-screen="calendar">查看賽曆</button></div></div></div>
+    <div class="card panel" style="margin-top:16px"><div class="panel-heading"><div><h2>最近賽果</h2><p>車隊戰績摘要</p></div></div>${last ? `<div class="result-card"><div><div class="result-position">${last.position > 20 ? "DNF" : "P" + last.position}</div><div class="result-headline">${last.race.name}</div><div class="result-sub">${last.weather} · ${last.points} 分</div></div></div>` : '<div class="alert">尚未完成賽事，準備迎接第一站。</div>'}</div>`;
+}
 function renderCalendar() {
   const rows = calendar.map((race, index) => {
     const done = index < state.round;
