@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08111f" />
+  <meta name="description" content="F1 車隊領隊模擬器，管理車隊、研發車輛並在比賽中作出策略決定。" />
+  <title>Grid Boss｜F1 車隊領隊模擬器</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="start-screen" class="start-screen">
+    <section class="hero-panel">
+      <div class="eyebrow"><span class="signal-dot"></span> GRID BOSS / TEAM PRINCIPAL SIMULATOR</div>
+      <h1>你來決定車隊的命運</h1>
+      <p>管理預算、研發賽車、處理車手關係，並在 2025 賽季的每個比賽週末作出關鍵決定。</p>
+      <div class="hero-stats">
+        <span><strong>24</strong> 場大獎賽</span>
+        <span><strong>10</strong> 支車隊</span>
+        <span><strong>∞</strong> 種策略</span>
+      </div>
+    </section>
+    <section class="setup-panel">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">建立新賽季</p>
+          <h2>選擇你要接管的車隊</h2>
+        </div>
+        <span class="season-chip">2025 season</span>
+      </div>
+      <div id="team-picker" class="team-picker"></div>
+      <div class="principal-row">
+        <label for="principal-name">你的名字</label>
+        <input id="principal-name" type="text" maxlength="28" placeholder="例如：Sean Chiang" autocomplete="off" />
+        <button id="start-game" class="primary-button" disabled>接管車隊 <span>→</span></button>
+      </div>
+      <p class="fine-print">本遊戲為非官方粉絲作品。車手及車隊名稱按 2025 FIA 公開參賽名單整理，沒有使用 F1 官方標誌或圖片。</p>
+    </section>
+  </main>
+
+  <div id="game-shell" class="game-shell hidden">
+    <header class="topbar">
+      <button id="mobile-menu" class="icon-button mobile-only" aria-label="開啟選單">☰</button>
+      <div class="brand-lockup">
+        <div class="brand-mark">GB</div>
+        <div>
+          <strong>GRID BOSS</strong>
+          <span>TEAM PRINCIPAL SIMULATOR</span>
+        </div>
+      </div>
+      <div class="topbar-context">
+        <span id="header-team" class="team-name">—</span>
+        <span class="separator">/</span>
+        <span>2025 賽季</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="save-game" class="ghost-button">儲存</button>
+        <button id="reset-game" class="ghost-button danger-text">重新開始</button>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside id="sidebar" class="sidebar">
+        <div class="principal-card">
+          <div id="principal-avatar" class="principal-avatar">TP</div>
+          <div>
+            <span class="muted-label">TEAM PRINCIPAL</span>
+            <strong id="principal-label">—</strong>
+          </div>
+        </div>
+        <nav class="main-nav" aria-label="主選單">
+          <button class="nav-item active" data-screen="overview"><span>▦</span>總覽</button>
+          <button class="nav-item" data-screen="development"><span>⌁</span>車輛研發</button>
+          <button class="nav-item" data-screen="race"><span>◉</span>比賽週末</button>
+          <button class="nav-item" data-screen="standings"><span>≡</span>積分榜</button>
+          <button class="nav-item" data-screen="boardroom"><span>◇</span>董事會</button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="status-line"><span class="online-dot"></span>系統運作正常</div>
+          <div class="version-label">v1.0 · local save enabled</div>
+        </div>
+      </aside>
+
+      <section class="content-area">
+        <div id="screen-content"></div>
+      </section>
+    </div>
+  </div>
+
+  <template id="icon-arrow"><span>→</span></template>
+</body>
+</html>
