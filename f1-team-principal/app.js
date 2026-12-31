@@ -287,7 +287,7 @@ function renderRaceBriefing(race) {
       <div class="card panel"><div class="panel-heading"><div><h2>賽道情報</h2><p>策略部門的初步分析</p></div><span class="status-chip">LIVE DATA</span></div>
         <div class="race-name" style="font-size:22px">${race.name}</div><div class="race-meta">${race.city} · ${race.type}</div>
         <div class="race-facts" style="margin-top:20px"><div class="race-fact">圈數<strong>${race.laps}</strong></div><div class="race-fact">預計進站<strong>${race.type.includes("街道") ? "1–2 次" : "1 次"}</strong></div><div class="race-fact">天氣<strong>${race.climate}</strong></div></div>
-        <div class="alert" style="margin-top:20px"><strong>策略建議</strong><span>${race.climate === "多變" || race.climate === "微雨" ? "天氣可能改變，保留一套備用輪胎，安全車出現時要快速反應。" : "賽道狀況穩定，可以把資源放在節奏與輪胎壽命。"}</span></div>
+        <div class="alert" style="margin-top:20px"><strong>三段天氣預報</strong><span>賽前 ${race.climate} · 排位 ${race.climate === "多變" ? "雲層增加" : race.climate} · 正賽 ${race.climate === "微雨" || race.climate === "多變" ? "間中微雨" : race.climate}</span></div><div class="alert" style="margin-top:20px"><strong>策略建議</strong><span>${race.climate === "多變" || race.climate === "微雨" ? "天氣可能改變，保留一套備用輪胎，安全車出現時要快速反應。" : "賽道狀況穩定，可以把資源放在節奏與輪胎壽命。"}</span></div>
       </div>
     </div>`;
 }
@@ -441,7 +441,7 @@ function startWeekend() {
   const race = currentTrack();
   const setup = { downforce: Number($("#setup-downforce").value), balance: Number($("#setup-balance").value), ride: Number($("#setup-ride").value), tire: $("#tire-plan").value, risk: $("#race-risk").value };
   const trackAeroBias = race.type.includes("高速") || race.type.includes("技術") ? 1 : 0;
-  const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
+  const forecast = [{ phase: "賽前", condition: race.climate, confidence: 72 }, { phase: "排位", condition: race.climate === "多變" ? "雲層增加" : race.climate, confidence: 64 }, { phase: "正賽", condition: race.climate === "微雨" || race.climate === "多變" ? "間中微雨" : race.climate, confidence: 58 }];\n  const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
   const practicePace = teamStrength({ stats: state.stats, drivers: state.drivers }) + (setupFit - 75) * .12 + randomBetween(-3, 3);
   const weather = race.climate === "多變" || race.climate === "微雨" ? (Math.random() > .5 ? "乾地，雲層增加" : "間中微雨") : race.climate;
   state.currentRace = {
