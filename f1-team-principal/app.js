@@ -518,9 +518,11 @@ function bindScreenEvents() {
 function startWeekend() {
   const race = currentTrack();
   const setup = { downforce: Number($("#setup-downforce").value), balance: Number($("#setup-balance").value), ride: Number($("#setup-ride").value), tire: $("#tire-plan").value, risk: $("#race-risk").value };
-  if (state.strategyPlan === "conservative") { setup.tire = "hard"; setup.risk = "safe"; }\n  if (state.strategyPlan === "aggressive") { setup.tire = "soft"; setup.risk = "aggressive"; }
+  if (state.strategyPlan === "conservative") { setup.tire = "hard"; setup.risk = "safe"; }
+  if (state.strategyPlan === "aggressive") { setup.tire = "soft"; setup.risk = "aggressive"; }
   const trackAeroBias = race.type.includes("高速") || race.type.includes("技術") ? 1 : 0;
-  const forecast = [{ phase: "賽前", condition: race.climate, confidence: 72 }, { phase: "排位", condition: race.climate === "多變" ? "雲層增加" : race.climate, confidence: 64 }, { phase: "正賽", condition: race.climate === "微雨" || race.climate === "多變" ? "間中微雨" : race.climate, confidence: 58 }];\n  const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
+  const forecast = [{ phase: "賽前", condition: race.climate, confidence: 72 }, { phase: "排位", condition: race.climate === "多變" ? "雲層增加" : race.climate, confidence: 64 }, { phase: "正賽", condition: race.climate === "微雨" || race.climate === "多變" ? "間中微雨" : race.climate, confidence: 58 }];
+  const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
   const practicePace = teamStrength({ stats: state.stats, drivers: state.drivers }) + (setupFit - 75) * .12 + randomBetween(-3, 3);
   const weather = race.climate === "多變" || race.climate === "微雨" ? (Math.random() > .5 ? "乾地，雲層增加" : "間中微雨") : race.climate;
   state.currentRace = {
