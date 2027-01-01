@@ -291,7 +291,9 @@ function renderRace() {
   return renderPostRace(race);
 }
 
-function renderStrategyPlanner(race) { const plans=[["conservative","保守一停","較低磨損與故障風險，預期位置收益較小"],["aggressive","進攻兩停","較快圈速與新胎優勢，代價是進站時間和預算"]]; return `<div class="card panel" style="margin-top:16px"><div class="panel-heading"><div><h2>賽前策略規劃</h2><p>根據 ${race.climate} 預報、可靠性 ${Math.round(state.stats.reliability)} 及目前胎況估算，結果會受隨機事件影響</p></div></div><div class="event-choices">${plans.map(([id,title,desc])=>`<button class="event-choice" data-strategy-plan="${id}"><strong>${title}</strong><small>${desc}</small></button>`).join("")}</div><div class="alert"><strong>目前方案：${state.strategyPlan || "未選定"}</strong><span>選定後會帶入正賽初始策略。</span></div></div>`; }\n\nfunction renderRaceBriefing(race) {
+function renderStrategyPlanner(race) { const plans=[["conservative","保守一停","較低磨損與故障風險，預期位置收益較小"],["aggressive","進攻兩停","較快圈速與新胎優勢，代價是進站時間和預算"]]; return `<div class="card panel" style="margin-top:16px"><div class="panel-heading"><div><h2>賽前策略規劃</h2><p>根據 ${race.climate} 預報、可靠性 ${Math.round(state.stats.reliability)} 及目前胎況估算，結果會受隨機事件影響</p></div></div><div class="event-choices">${plans.map(([id,title,desc])=>`<button class="event-choice" data-strategy-plan="${id}"><strong>${title}</strong><small>${desc}</small></button>`).join("")}</div><div class="alert"><strong>目前方案：${state.strategyPlan || "未選定"}</strong><span>選定後會帶入正賽初始策略。</span></div></div>`; }
+
+function renderRaceBriefing(race) {
   return `${pageHeading("RACE CONTROL", `${race.name} · 賽前簡報`, `${race.city} · 第 ${state.round + 1} 站 / ${calendar.length} 站`, `<span class="pill">${race.sprint ? "Sprint 週末" : "標準週末"}</span>`)}
     <div class="grid grid-2">
       <div class="card panel"><div class="panel-heading"><div><h2>賽車設定</h2><p>選擇基礎方向，稍後仍可在比賽中調整</p></div></div>
@@ -767,7 +769,8 @@ function bindGlobalEvents() {
   $("#save-game").addEventListener("click", () => saveState(true));
   $("#reset-game").addEventListener("click", resetGame);
   $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-  $("#export-save")?.addEventListener("click", exportSave);\n  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
+  $("#export-save")?.addEventListener("click", exportSave);
+  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
   $$(".nav-item").forEach((item) => item.addEventListener("click", () => { state.screen = item.dataset.screen; closeMobileMenu(); render(); }));
 }
 
