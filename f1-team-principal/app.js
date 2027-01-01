@@ -502,15 +502,21 @@ function bindScreenEvents() {
     saveState(false);
     render();
   }));
-  $("[data-event-choice]").forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));\n  $("[data-skip-race]")?.addEventListener("click", skipRace);
+  $("[data-event-choice]").forEach((button) => button.addEventListener("click", () => resolveEvent(Number(button.dataset.eventChoice))));
+  $("[data-skip-race]")?.addEventListener("click", skipRace);
   $("[data-continue-season]")?.addEventListener("click", continueSeason);
-  $("[data-reset-from-finale]")?.addEventListener("click", resetGame);\n  $("[data-copy-report]")?.addEventListener("click", copyRaceReport);\n  $("[data-train-driver]")?.addEventListener("click", trainDriver);\n  $("[data-strategy-plan]").forEach((button) => button.addEventListener("click", () => { state.strategyPlan = button.dataset.strategyPlan; saveState(false); render(); showToast("策略方案已選定"); }));\n  $("[data-download-report]")?.addEventListener("click", downloadRaceReportImage);
+  $("[data-reset-from-finale]")?.addEventListener("click", resetGame);
+  $("[data-copy-report]")?.addEventListener("click", copyRaceReport);
+  $("[data-train-driver]")?.addEventListener("click", trainDriver);
+  $("[data-strategy-plan]").forEach((button) => button.addEventListener("click", () => { state.strategyPlan = button.dataset.strategyPlan; saveState(false); render(); showToast("策略方案已選定"); }));
+  $("[data-download-report]")?.addEventListener("click", downloadRaceReportImage);
   ["downforce", "balance", "ride"].forEach((key) => { const input = $(`#setup-${key}`); input?.addEventListener("input", () => { $(`#setup-${key}-value`).textContent = input.value; }); });
 }
 
 function startWeekend() {
   const race = currentTrack();
-  const setup = { downforce: Number($("#setup-downforce").value), balance: Number($("#setup-balance").value), ride: Number($("#setup-ride").value), tire: $("#tire-plan").value, risk: $("#race-risk").value };\n  if (state.strategyPlan === "conservative") { setup.tire = "hard"; setup.risk = "safe"; }\n  if (state.strategyPlan === "aggressive") { setup.tire = "soft"; setup.risk = "aggressive"; }
+  const setup = { downforce: Number($("#setup-downforce").value), balance: Number($("#setup-balance").value), ride: Number($("#setup-ride").value), tire: $("#tire-plan").value, risk: $("#race-risk").value };
+  if (state.strategyPlan === "conservative") { setup.tire = "hard"; setup.risk = "safe"; }\n  if (state.strategyPlan === "aggressive") { setup.tire = "soft"; setup.risk = "aggressive"; }
   const trackAeroBias = race.type.includes("高速") || race.type.includes("技術") ? 1 : 0;
   const forecast = [{ phase: "賽前", condition: race.climate, confidence: 72 }, { phase: "排位", condition: race.climate === "多變" ? "雲層增加" : race.climate, confidence: 64 }, { phase: "正賽", condition: race.climate === "微雨" || race.climate === "多變" ? "間中微雨" : race.climate, confidence: 58 }];\n  const setupFit = 100 - (Math.abs(setup.downforce - (trackAeroBias ? 70 : 55)) * .4) - (Math.abs(setup.ride - (race.type.includes("街道") ? 48 : 60)) * .2);
   const practicePace = teamStrength({ stats: state.stats, drivers: state.drivers }) + (setupFit - 75) * .12 + randomBetween(-3, 3);
@@ -760,7 +766,8 @@ function closeMobileMenu() { $("#sidebar")?.classList.remove("open"); }
 function bindGlobalEvents() {
   $("#save-game").addEventListener("click", () => saveState(true));
   $("#reset-game").addEventListener("click", resetGame);
-  $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));\n  $("#export-save")?.addEventListener("click", exportSave);\n  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
+  $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+  $("#export-save")?.addEventListener("click", exportSave);\n  $("#import-save")?.addEventListener("change", (event) => importSaveFile(event.target.files[0]));
   $$(".nav-item").forEach((item) => item.addEventListener("click", () => { state.screen = item.dataset.screen; closeMobileMenu(); render(); }));
 }
 
